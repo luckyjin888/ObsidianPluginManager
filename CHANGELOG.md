@@ -4,6 +4,7 @@
 
 ### Added
 - 将 PDF++（`pdf-plus`）加入社区插件安装/启用目录与 GitHub Releases 更新订阅；记录其 MIT 上游仓库、Obsidian 最低版本要求及私有 API/实验性 PDF 编辑风险。
+- 将 CM Code Editor（`cm-code-editor`）加入桌面 Python 插件安装清单、跨设备共享插件目录和 GitHub Releases 更新订阅；核验上游 MIT 许可证、Obsidian 1.13.0 最低版本及 Desktop/Mobile 声明，五个平台均保持 `declared_unverified`，不冒充真机验证。
 
 ### Changed
 - 版本更新至 0.6.6。
