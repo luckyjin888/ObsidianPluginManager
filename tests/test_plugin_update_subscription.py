@@ -45,6 +45,16 @@ def http_error(code, headers=None, body=b"{}"):
 
 
 class ReleaseSubscriptionTests(unittest.TestCase):
+    def test_requested_four_plugins_are_in_release_subscription_list(self):
+        expected = {
+            "YishenTu/claudian",
+            "polyipseity/obsidian-terminal",
+            "Clemens-E/obsidian-languagetool-plugin",
+            "nikdanilov/whisper-obsidian-plugin",
+        }
+        subscribed = {repository for _name, repository in watcher.PLUGINS}
+        self.assertTrue(expected.issubset(subscribed))
+
     def test_parse_feed_extracts_latest_release(self):
         result = watcher.parse_feed(ATOM)
         self.assertEqual(result["title"], "v1.2.3")
