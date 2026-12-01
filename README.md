@@ -23,7 +23,7 @@
 - 输出发现的线索与无法确认项；不把“没有命中规则”说成“安全”。
 - CLI 未注册时，可尝试创建当前用户级命令入口；执行前展示双版本说明并要求输入完整的 `YES`。
 - 程序先启动或聚焦 Obsidian，等待应用就绪后再执行无修改的 `obsidian help` 检查；如果 CLI 未启用，立即显示中文设置示意图并安全停止。
-- 将 Obsidian Git 与 12 个推荐社区插件纳入同一张 13 项管理清单。
+- 将 Obsidian Git 与 16 个推荐社区插件纳入同一张 17 项管理清单。
 - 新增优质开源插件推荐库：QuickAdd、Tasks、Excalidraw、Linter、Advanced Tables、Templater、Codeblock Customizer、CM Code Editor、PDF++、Advanced Audio Recorder、Large Language Models、Copilot；可按 ID 多选或选择全部。
 - 安装前实时核对 Obsidian 官方社区目录、GitHub 源码仓库、SPDX 开源许可证和仓库归档状态；未通过核验的插件跳过。
 - 安装与启用合并为一次批次授权：未安装的插件安装后启用，已安装但未启用的只启用，已启用的自动跳过。
@@ -172,7 +172,7 @@ conda install ca-certificates certifi openssl
 
 ## 社区插件统一安装与启用
 
-程序将 Obsidian Git 与 11 个推荐插件放在同一张清单中，共 12 个插件。每次运行先检查所选 Vault 中的安装状态（插件目录内的 `manifest.json`）和启用状态（`.obsidian/community-plugins.json`）。
+程序将 Obsidian Git 与 15 个推荐插件放在同一张清单中，共 16 个插件。每次运行先检查所选 Vault 中的安装状态（插件目录内的 `manifest.json`）和启用状态（`.obsidian/community-plugins.json`）。
 
 | 插件 | ID | 用途 | 特别风险 |
 |---|---|---|---|
@@ -188,6 +188,10 @@ conda install ca-certificates certifi openssl
 | Advanced Audio Recorder | `advanced-audio-recorder` | Obsidian 内录音、暂停/续录、音频转写、可选 AI 总结与说话人标签 | 当前上游要求 Obsidian 1.14.4+；云端转写/AI 后处理会向用户选择的服务商发送音频/文本；上游声明支持桌面和移动端，但管理器五端状态尚未实机验证 |
 | Large Language Models | `large-language-models` | 在 Obsidian 内与 GPT、Claude、Gemini、Mistral、Ollama 等云端或本地模型聊天 | MIT；云端请求会发送用户选定的提示词/笔记上下文；本地模型需另行运行；MCP 服务仅桌面端且默认关闭 |
 | Copilot | `copilot` | 将 OpenCode、Claude Code、Codex 等 AI Agent 接入 Vault，并提供 Quick Chat/Quick Ask | AGPL-3.0；Agent 可读取/修改 Vault；Agent 后端仅桌面端，部分聊天功能支持移动端；部分托管能力收费 |
+| Claudian | `realclaudian` | 在 Vault 中嵌入 Claude Code、Codex、OpenCode 等 AI Agent | MIT；高风险：可读写 Vault、执行 Shell 命令；仅桌面端；需单独安装 Agent CLI |
+| Terminal | `terminal` | 在 Obsidian 中集成 Shell、终端配置档和开发者控制台 | AGPL-3.0；高风险：可启动系统进程和执行命令；移动端用途有限 |
+| LanguageTool Integration | `obsidian-languagetool-plugin` | 拼写、语法和表达校对，支持全文/选区和自动检查 | AGPL-3.0；中风险：被检查的文字会发送到配置的 LanguageTool 服务；可自建服务 |
+| Whisper | `whisper` | 录音/上传音频并转写，可选 LLM 后处理 | MIT；中高风险：音频及可选转写文本会发送到所选服务商；需要麦克风权限 |
 
 ### 统一操作规则
 
