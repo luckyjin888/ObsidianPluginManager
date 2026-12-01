@@ -12,7 +12,11 @@ def backup_vault_state(vault, plugin_ids):
     vault = Path(vault).resolve()
     obsidian = vault / ".obsidian"
     plugin_root = obsidian / "plugins"
+    if obsidian.is_symlink() or plugin_root.is_symlink():
+        raise ValueError("Vault 的 .obsidian 或 plugins 目录是符号链接，拒绝备份")
     backup_root = vault.parent / ("." + vault.name + "-plugin-manager-backups")
+    if backup_root.is_symlink():
+        raise ValueError("备份根目录是符号链接，拒绝写入")
     backup_root.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     destination = backup_root / stamp
@@ -33,6 +37,8 @@ def backup_vault_state(vault, plugin_ids):
             if source.is_symlink():
                 raise ValueError("插件目录是符号链接，拒绝备份：" + plugin_id)
             if source.exists():
+                if any(path.is_symlink() for path in source.rglob("*")):
+                    raise ValueError("插件目录内部含符号链接，拒绝备份：" + plugin_id)
                 (destination / "plugins").mkdir(exist_ok=True)
                 shutil.copytree(source, destination / "plugins" / plugin_id, symlinks=False)
                 copied.append("plugins/" + plugin_id)
@@ -55,7 +61,13 @@ def backup_vault_state(vault, plugin_ids):
 def restore_vault_state(vault, backup_path):
     """Restore only the plugin folders and enabled-state file captured in a backup."""
     vault = Path(vault).resolve()
-    backup = Path(backup_path).resolve()
+    backup_input = Path(backup_path)
+    if backup_input.is_symlink():
+        raise ValueError("备份目录是符号链接，拒绝恢复")
+    backup = backup_input.resolve()
+    expected_root = vault.parent / ("." + vault.name + "-plugin-manager-backups")
+    if backup.parent != expected_root.resolve():
+        raise ValueError("备份路径不在该 Vault 对应的备份目录内")
     manifest_path = backup / "backup-manifest.json"
     if not manifest_path.is_file() or manifest_path.is_symlink():
         raise ValueError("备份清单缺失或不安全")
