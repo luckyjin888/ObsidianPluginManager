@@ -203,7 +203,13 @@ conda install ca-certificates certifi openssl
 6. 安装或启用失败、状态无法验证：停止后续批量操作，并如实报告；不把 CLI 返回成功直接当作最终成功。
 7. 每次批次只展示一次完整的双版本说明并询问一次授权。拒绝或回车取消时，不执行该批次任何安装/启用操作。
 
-**备份与恢复：** 用户确认后、首次写入前，管理器会把本批次涉及的插件目录（若原本存在）和 `community-plugins.json` 备份到 Vault 同级目录 `.<Vault名称>-plugin-manager-backups/`。每次批次使用独立时间戳目录；失败时自动尝试回滚，成功时保留备份。回滚只恢复本批次选中的插件目录与启用清单，不恢复笔记正文或其他插件配置。请勿手动删除备份目录。\n\n**标准专业版：** 用户确认前，程序会列出每个插件本次将执行的具体动作、Vault 路径、权限、写入位置和风险。授权后以当前用户权限执行 Obsidian CLI，不使用 sudo 或管理员权限。安装后验证 manifest，启用后验证 `community-plugins.json`。本流程不卸载、不更新插件，也不修改笔记正文。
+**备份与恢复：** 用户确认后、首次写入前，管理器会把本批次涉及的插件目录（若原本存在）和 `community-plugins.json` 备份到 Vault 同级目录 `.<Vault名称>-plugin-manager-backups/`。每次批次使用独立时间戳目录；失败时自动尝试回滚，成功时保留备份。回滚只恢复本批次选中的插件目录与启用清单，不恢复笔记正文或其他插件配置。请勿手动删除备份目录。需要人工恢复时，先完全退出 Obsidian，再运行：
+
+\`\`\`bash
+python3 plugin_install_transaction.py --vault "/path/to/YourVault" --backup "/path/to/.YourVault-plugin-manager-backups/TIMESTAMP"
+\`\`\`
+
+恢复前请确认备份路径和 Vault 路径匹配。\n\n**标准专业版：** 用户确认前，程序会列出每个插件本次将执行的具体动作、Vault 路径、权限、写入位置和风险。授权后以当前用户权限执行 Obsidian CLI，不使用 sudo 或管理员权限。安装后验证 manifest，启用后验证 `community-plugins.json`。本流程不卸载、不更新插件，也不修改笔记正文。
 
 **10岁儿童比喻版：** 先看看工具箱：没有的工具先放进去，再打开开关；已经放进去但没打开的，只打开开关；已经打开的就不碰。程序先把这次要做的事全部告诉你，你同意一次才开始。中途出错就停下来告诉你，不会假装已经完成。
 
