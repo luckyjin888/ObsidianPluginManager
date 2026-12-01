@@ -53,6 +53,17 @@ class ObsidianSkillsManagerTests(unittest.TestCase):
     def test_manual_chatgpt_entry_is_documented(self):
         self.assertIn("ChatGPT", manager.MANUAL_GUIDANCE["chatgpt"])
 
+    def test_cancel_does_not_run_any_install_command(self):
+        from unittest.mock import patch
+        with patch("obsidian_skills_manager.shutil.which", return_value="/bin/claude"):
+            with patch("builtins.input", return_value="NO"):
+                with patch.object(manager, "run_commands") as run:
+                    self.assertEqual(
+                        manager.main(["--agent", "claude-code", "--action", "install"]),
+                        0,
+                    )
+                    run.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
