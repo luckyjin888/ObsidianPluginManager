@@ -1326,6 +1326,15 @@ RECOMMENDED_PLUGINS = [
      "repo":"logancyang/obsidian-copilot", "risk":"AGPL-3.0；Agent 可读取和修改 Vault 文件，需审查工具权限；Agent 后端仅桌面端，Quick Chat/Commands/Quick Ask 可用于移动端；部分托管功能收费"},
     {"id":"templater-obsidian", "name":"Templater", "purpose":"动态模板，可运行 JavaScript 和系统命令",
      "repo":"SilentVoid13/Templater", "risk":"高风险：可执行任意 JavaScript 和系统命令；仅建议高级用户使用"}
+    {"id":"realclaudian", "name":"Claudian", "purpose":"在 Obsidian 中嵌入 Claude Code、Codex、OpenCode 等本地 AI Agent，支持读取/编辑 Vault、搜索和多步骤命令工作流",
+     "repo":"YishenTu/claudian", "risk":"高风险：Agent 可读写 Vault、执行 Bash/系统命令，并将提示词、附件和工具输出发送给所选模型/服务商；官方声明仅支持桌面端，需要预先安装兼容 Agent CLI"},
+    {"id":"terminal", "name":"Terminal", "purpose":"在 Obsidian 内集成终端、Shell、终端配置档和开发者控制台",
+     "repo":"polyipseity/obsidian-terminal", "risk":"高风险：可启动外部终端和系统进程，执行配置档中指定的命令；终端聚焦时可能拦截 Obsidian 快捷键。上游声明桌面与移动端，但移动端功能明显受限，必须按平台测试"},
+    {"id":"obsidian-languagetool-plugin", "name":"LanguageTool Integration", "purpose":"在编辑器中检查拼写、语法和表达，可检查全文/选中文本或输入时自动检查",
+     "repo":"Clemens-E/obsidian-languagetool-plugin", "risk":"中风险：被检查的全文、选区或变更行会发送到配置的 LanguageTool 服务；可使用公共/付费 API 或自建服务器。Premium 凭据应优先使用 Obsidian SecretStorage"},
+    {"id":"whisper", "name":"Whisper", "purpose":"在 Obsidian 中录音或上传音频，使用 Whisper 兼容 API 转写，并可调用 LLM 清理口语、格式化 Markdown 和提取行动项",
+     "repo":"nikdanilov/whisper-obsidian-plugin", "risk":"中高风险：录音/上传的音频会发送给用户配置的 Whisper 兼容服务，启用 LLM 后处理时转写文本也会发送给对应模型服务；需要麦克风权限和 API 配置"}
+
 ]
 
 OPEN_SOURCE_LICENSES = {
