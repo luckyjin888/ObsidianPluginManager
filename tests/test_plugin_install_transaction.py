@@ -23,6 +23,22 @@ class PluginInstallTransactionTests(unittest.TestCase):
             self.assertEqual(json.loads((plugin / "manifest.json").read_text()), {"id": "terminal"})
             self.assertEqual(json.loads(enabled.read_text()), ["terminal"])
 
+
+    def test_rollback_removes_plugin_that_did_not_exist_before_install(self):
+        with tempfile.TemporaryDirectory() as temp:
+            vault = Path(temp) / "Vault"
+            plugins = vault / ".obsidian" / "plugins"
+            plugins.mkdir(parents=True)
+            backup = backup_vault_state(vault, ["terminal"])
+            created = plugins / "terminal"
+            created.mkdir()
+            (created / "manifest.json").write_text('{"id":"terminal"}', encoding="utf-8")
+            enabled = vault / ".obsidian" / "community-plugins.json"
+            enabled.write_text('["terminal"]', encoding="utf-8")
+            restore_vault_state(vault, backup)
+            self.assertFalse(created.exists())
+            self.assertFalse(enabled.exists())
+
     def test_backup_rejects_symlinked_plugin_directory(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
