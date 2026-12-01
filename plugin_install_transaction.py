@@ -1,0 +1,86 @@
+"""Backup and restore selected Obsidian plugin configuration before batch changes."""
+from __future__ import annotations
+
+import json
+import shutil
+from datetime import datetime, timezone
+from pathlib import Path
+
+
+def backup_vault_state(vault, plugin_ids):
+    """Create a timestamped backup beside the Vault; reject symlinked targets."""
+    vault = Path(vault).resolve()
+    obsidian = vault / ".obsidian"
+    plugin_root = obsidian / "plugins"
+    backup_root = vault.parent / ("." + vault.name + "-plugin-manager-backups")
+    backup_root.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    destination = backup_root / stamp
+    destination.mkdir(mode=0o700)
+    copied = []
+    try:
+        enabled = obsidian / "community-plugins.json"
+        if enabled.is_symlink():
+            raise ValueError("community-plugins.json 是符号链接，拒绝备份")
+        if enabled.exists():
+            shutil.copy2(enabled, destination / "community-plugins.json")
+            copied.append("community-plugins.json")
+        for plugin_id in sorted(set(plugin_ids)):
+            if (not plugin_id or "/" in plugin_id or chr(92) in plugin_id
+                    or plugin_id in {".", ".."}):
+                raise ValueError("非法插件 ID：" + repr(plugin_id))
+            source = plugin_root / plugin_id
+            if source.is_symlink():
+                raise ValueError("插件目录是符号链接，拒绝备份：" + plugin_id)
+            if source.exists():
+                (destination / "plugins").mkdir(exist_ok=True)
+                shutil.copytree(source, destination / "plugins" / plugin_id, symlinks=False)
+                copied.append("plugins/" + plugin_id)
+        manifest = {
+            "created_at": stamp,
+            "vault": str(vault),
+            "plugin_ids": sorted(set(plugin_ids)),
+            "copied": copied,
+        }
+        (destination / "backup-manifest.json").write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8"
+        )
+        return destination
+    except Exception:
+        shutil.rmtree(destination, ignore_errors=True)
+        raise
+
+
+def restore_vault_state(vault, backup_path):
+    """Restore only the plugin folders and enabled-state file captured in a backup."""
+    vault = Path(vault).resolve()
+    backup = Path(backup_path).resolve()
+    manifest_path = backup / "backup-manifest.json"
+    if not manifest_path.is_file() or manifest_path.is_symlink():
+        raise ValueError("备份清单缺失或不安全")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if Path(manifest.get("vault", "")).resolve() != vault:
+        raise ValueError("备份属于另一个 Vault，拒绝恢复")
+    obsidian = vault / ".obsidian"
+    plugin_root = obsidian / "plugins"
+    for relative in manifest.get("copied", []):
+        if relative == "community-plugins.json":
+            source = backup / relative
+            target = obsidian / relative
+            temporary = target.with_name(target.name + ".restore-tmp")
+            shutil.copy2(source, temporary)
+            temporary.replace(target)
+        elif relative.startswith("plugins/"):
+            plugin_id = relative.split("/", 1)[1]
+            if not plugin_id or "/" in plugin_id or chr(92) in plugin_id:
+                raise ValueError("备份包含非法插件 ID")
+            source = backup / "plugins" / plugin_id
+            target = plugin_root / plugin_id
+            if target.is_symlink():
+                raise ValueError("目标插件目录是符号链接，拒绝恢复：" + plugin_id)
+            if target.exists():
+                shutil.rmtree(target)
+            shutil.copytree(source, target, symlinks=False)
+        else:
+            raise ValueError("备份中包含不允许的路径：" + relative)
+    return True
