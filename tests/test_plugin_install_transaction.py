@@ -1,0 +1,40 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from plugin_install_transaction import backup_vault_state, restore_vault_state
+
+
+class PluginInstallTransactionTests(unittest.TestCase):
+    def test_backup_and_restore_plugin_and_enabled_state(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            vault = root / "Vault"
+            plugin = vault / ".obsidian" / "plugins" / "terminal"
+            plugin.mkdir(parents=True)
+            (plugin / "manifest.json").write_text(json.dumps({"id": "terminal"}), encoding="utf-8")
+            enabled = vault / ".obsidian" / "community-plugins.json"
+            enabled.write_text('["terminal"]', encoding="utf-8")
+            backup = backup_vault_state(vault, ["terminal"])
+            (plugin / "manifest.json").write_text("corrupt", encoding="utf-8")
+            enabled.write_text("[]", encoding="utf-8")
+            restore_vault_state(vault, backup)
+            self.assertEqual(json.loads((plugin / "manifest.json").read_text()), {"id": "terminal"})
+            self.assertEqual(json.loads(enabled.read_text()), ["terminal"])
+
+    def test_backup_rejects_symlinked_plugin_directory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            vault = root / "Vault"
+            plugins = vault / ".obsidian" / "plugins"
+            plugins.mkdir(parents=True)
+            outside = root / "outside"
+            outside.mkdir()
+            (plugins / "terminal").symlink_to(outside, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                backup_vault_state(vault, ["terminal"])
+
+
+if __name__ == "__main__":
+    unittest.main()
