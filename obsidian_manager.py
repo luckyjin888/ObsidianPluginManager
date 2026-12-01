@@ -8,6 +8,8 @@ import json, os, platform, re, shutil, subprocess, sys, ssl, time, urllib.error,
 from pathlib import Path
 
 from quickadd_shortcuts import configure_quickadd_shortcuts
+from plugin_compatibility import analyze_plugin_compatibility, format_overlap_notices
+from plugin_install_transaction import backup_vault_state, restore_vault_state
 from datetime import datetime, timezone
 
 VERSION = "0.6.7"
@@ -1270,6 +1272,19 @@ def offer_obsidian_plugins(vault):
 
     plan = [(item, plugin_action(item["id"], installed_ids, enabled_ids))
             for item in verified]
+    # Compatibility metadata is advisory: overlap never blocks installation.
+    metadata_path = Path(__file__).resolve().parent / "shared" / "plugin-catalog.json"
+    try:
+        metadata_plugins = json.loads(metadata_path.read_text(encoding="utf-8")).get("plugins", [])
+        overlap_notices = analyze_plugin_compatibility(metadata_plugins, {item["id"] for item, _ in plan})
+        if overlap_notices:
+            say("\n【功能重叠提醒】")
+            for line in format_overlap_notices(overlap_notices):
+                say(line)
+            say("以上只是功能分工建议，不是技术冲突；你仍可同时安装和启用这些插件。")
+    except (OSError, ValueError, TypeError) as exc:
+        say(f"兼容性提示数据暂不可用，继续按用户选择执行：{exc}")
+
     say("\n本次准备执行的操作：")
     for item, action in plan:
         operation = "安装后启用" if action == "install_and_enable" else "仅启用"
@@ -1278,31 +1293,49 @@ def offer_obsidian_plugins(vault):
         say("未获明确授权；没有执行安装或启用。")
         return
 
+    try:
+        backup_path = backup_vault_state(vault, [item["id"] for item, _ in plan])
+    except Exception as exc:
+        say(f"安装前备份失败，取消本批次：{exc}")
+        return
+    say(f"安装前备份已创建：{backup_path}")
+
+    def rollback_after_failure(reason):
+        say("本批次操作失败，正在尝试恢复安装前的插件文件和启用清单……")
+        try:
+            restore_vault_state(vault, backup_path)
+            say("已从安装前备份恢复本批次涉及的插件配置。")
+        except Exception as restore_error:
+            say(f"自动恢复未能完成：{restore_error}")
+            say(f"请保留并手动检查备份：{backup_path}")
+        say(reason)
+
     for item, action in plan:
         pid = item["id"]
         say(f'\n正在处理：{item["name"]}')
         if action == "install_and_enable":
             if not run_plugin_cli_action(vault, cli, item, "plugin:install"):
-                say(f'已停止后续批量操作；{item["name"]} 安装未能确认完成。')
+                rollback_after_failure(f'已停止后续批量操作；{item["name"]} 安装未能确认完成。')
                 return
             manifest = plugin_root / pid / "manifest.json"
             if not is_valid_plugin_manifest(manifest, pid):
-                say(f'CLI 返回成功，但 {manifest} 未通过 JSON 对象及插件 ID 校验；不继续启用或处理后续插件。')
+                rollback_after_failure(f'CLI 返回成功，但 {manifest} 未通过 JSON 对象及插件 ID 校验；不继续启用或处理后续插件。')
                 return
             say(f'安装文件已验证：{item["name"]}')
 
         if not run_plugin_cli_action(vault, cli, item, "plugin:enable"):
-            say(f'已停止后续批量操作；{item["name"]} 尚未确认启用。')
+            rollback_after_failure(f'已停止后续批量操作；{item["name"]} 尚未确认启用。')
             return
 
         # Obsidian may return CLI success before community-plugins.json is flushed.
         if not wait_for_plugin_enabled(enabled_path, pid):
             say(f'CLI 返回成功，但 community-plugins.json 在等待后仍未确认 {item["name"]} 已启用。')
-            say("为避免误报，已停止后续操作；请在 Obsidian 中检查插件状态。")
+            rollback_after_failure("为避免误报，已停止后续操作；请重新检查 Obsidian 状态。")
             return
         say(f'安装/启用状态验证通过：{item["name"]}')
 
     say("\n本次所选插件的安装与启用操作均已完成，并通过状态验证。")
+    say(f"本次备份已保留，可用于人工恢复：{backup_path}")
 
 
 # Curated open-source community plugin catalogue.
