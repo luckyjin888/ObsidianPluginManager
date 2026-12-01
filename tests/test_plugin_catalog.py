@@ -3,6 +3,7 @@ import json
 import unittest
 
 from tools.validate_plugin_catalog import validate_catalog
+from obsidian_manager import RECOMMENDED_PLUGINS
 
 
 class PluginCatalogTests(unittest.TestCase):
@@ -42,6 +43,14 @@ class PluginCatalogTests(unittest.TestCase):
         self.assertEqual(plugin["upstream_url"], "https://github.com/logancyang/obsidian-copilot")
         self.assertEqual(plugin["license"], "AGPL-3.0")
         self.assertTrue(all(record["status"] == "declared_unverified" for record in plugin["platforms"].values()))
+
+    def test_cm_code_editor_is_catalogued_and_available_to_installer(self):
+        plugin = next(p for p in self.catalog["plugins"] if p["id"] == "cm-code-editor")
+        self.assertEqual(plugin["upstream_url"], "https://github.com/gapmiss/cm-code-editor")
+        self.assertEqual(plugin["license"], "MIT")
+        self.assertTrue(all(record["status"] == "declared_unverified" for record in plugin["platforms"].values()))
+        installer_plugin = next(p for p in RECOMMENDED_PLUGINS if p["id"] == "cm-code-editor")
+        self.assertEqual(installer_plugin["repo"], "gapmiss/cm-code-editor")
 
     def test_manifest_false_does_not_mark_mobile_as_verified(self):
         for plugin in self.catalog["plugins"]:

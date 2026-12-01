@@ -1,6 +1,6 @@
 {
   "catalog_version": 1,
-  "generated_at": "2026-11-28",
+  "generated_at": "2026-12-01",
   "compatibility_policy": {
     "statuses": [
       "verified",
@@ -288,6 +288,43 @@
       ],
       "license": null,
       "catalog_notes": "Plugin ID and manifest flag are carried forward from the previous review; upstream URL and license are intentionally unresolved."
+    },
+    {
+      "id": "cm-code-editor",
+      "name": "CM Code Editor",
+      "upstream_url": "https://github.com/gapmiss/cm-code-editor",
+      "manifest_is_desktop_only": false,
+      "manifest_checked_at": "2026-12-01",
+      "platforms": {
+        "windows": {
+          "status": "declared_unverified",
+          "evidence": "The upstream community listing declares Desktop support; this manager has not recorded a Windows device test."
+        },
+        "macos": {
+          "status": "declared_unverified",
+          "evidence": "The upstream community listing declares Desktop support; this manager has not recorded a macOS device test."
+        },
+        "ios": {
+          "status": "declared_unverified",
+          "evidence": "The upstream community listing declares Mobile support; this manager has not recorded an iPhone device test."
+        },
+        "ipados": {
+          "status": "declared_unverified",
+          "evidence": "The upstream community listing declares Mobile support; this manager has not recorded an iPadOS device test."
+        },
+        "android": {
+          "status": "declared_unverified",
+          "evidence": "The upstream community listing declares Mobile support; this manager has not recorded an Android device test."
+        }
+      },
+      "risk_level": "medium",
+      "risk_notes": [
+        "The editor can modify source files in the Vault; keep Git backups/commits before editing important code.",
+        "The plugin edits code as text and does not execute Python; running/debugging still belongs in VS Code or a terminal.",
+        "Upstream lists Desktop and Mobile support, but this manager has no device-specific validation for Windows, macOS, iOS, iPadOS, or Android."
+      ],
+      "license": "MIT",
+      "catalog_notes": "Official Obsidian community listing checked 2026-12-01: current version 0.1.11, minimum Obsidian 1.13.0+, Desktop and Mobile, MIT. Upstream README documents CodeMirror 6 editing for 24 languages including Python and SQL, syntax highlighting, line numbers, folding, search/replace, autocompletion and multiple cursors. Manifest isDesktopOnly=false and the community listing declares Desktop/Mobile, but all five platform statuses remain declared_unverified pending real-device tests."
     },
     {
       "id": "pdf-plus",

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ObsidianPluginManager 0.6.6
+# ObsidianPluginManager 0.6.7
 # GPL-3.0-only
 """Cross-platform, consent-first Obsidian plugin inventory and heuristic audit."""
 from __future__ import annotations
@@ -10,7 +10,7 @@ from pathlib import Path
 from quickadd_shortcuts import configure_quickadd_shortcuts
 from datetime import datetime, timezone
 
-VERSION = "0.6.6"
+VERSION = "0.6.7"
 MIN_CLI = (1, 12, 7)
 REGISTRY_URL = "https://raw.githubusercontent.com/obsidianmd/obsidian-releases/master/community-plugins.json"
 NETWORK_TIMEOUT = 30
@@ -1314,6 +1314,8 @@ RECOMMENDED_PLUGINS = [
      "repo":"tgrosinger/advanced-tables-obsidian", "risk":"官方说明该插件仍属实验性，可能存在导致当前笔记数据丢失的缺陷；先备份再使用"},
     {"id":"codeblock-customizer", "name":"Codeblock Customizer", "purpose":"自定义 Obsidian Markdown 代码块在编辑和阅读模式中的显示效果",
      "repo":"mugiwara85/CodeblockCustomizer", "risk":"第三方插件；会调整代码块显示与交互，先在独立测试 Vault 验证阅读/编辑视图、复制、滚动和移动端兼容性"},
+    {"id":"cm-code-editor", "name":"CM Code Editor", "purpose":"在 Obsidian 内直接查看和编辑 Python、SQL、JSON、Shell 等代码文件，提供语法高亮、行号、折叠、搜索替换和代码补全",
+     "repo":"gapmiss/cm-code-editor", "risk":"MIT 开源；可直接修改 Vault 中的源代码文件，但不会执行 Python；编辑前建议通过 Git 提交或备份，移动端需实机验证"},
     {"id":"pdf-plus", "name":"PDF++", "purpose":"增强 PDF 阅读、文本高亮、批注、PDF 链接与 Markdown 笔记联动",
      "repo":"RyotaUshio/obsidian-pdf-plus", "risk":"依赖 Obsidian 私有 API，Obsidian 更新可能导致兼容性问题；PDF 直接编辑为实验功能，可能损坏文件，默认不要启用直接编辑，使用前备份 PDF"},
     {"id":"advanced-audio-recorder", "name":"Advanced Audio Recorder", "purpose":"在 Obsidian 内录音、暂停/续录、转写音频，并可调用大模型整理或总结转写内容",
