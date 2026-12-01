@@ -12,6 +12,17 @@ from typing import Sequence
 UPSTREAM_REPO = "obsidianmd/obsidian-skills"
 UPSTREAM_URL = f"https://github.com/{UPSTREAM_REPO}"
 
+# subprocess.run inherits the current user's environment, working directory,
+# stdin/stdout/stderr unless explicitly overridden. Keep this warning visible
+# immediately before asking for consent; do not imply child tools are sandboxed.
+CHILD_PROCESS_WARNING = (
+    "重要安全提示：管理器本身不读取 Vault、笔记或 API Key；但即将启动的 "
+    "Agent CLI / npx 子进程会以当前用户权限运行，默认继承当前终端的环境变量"
+    "（可能包含 API Key/Token）、工作目录和标准输入输出，并可能访问该用户有权访问的"
+    "文件及网络。固定参数和不使用 shell 不等于沙箱。请先关闭含敏感凭据的终端会话、"
+    "限制 Agent 工作目录/权限，并确认信任该 CLI、npm 包及上游仓库。"
+)
+
 
 @dataclass(frozen=True)
 class Agent:
@@ -100,11 +111,13 @@ def run_commands(
     runner=subprocess.run,
     output=print,
 ) -> bool:
-    """Run fixed argument arrays; never invoke a shell or accept arbitrary commands."""
+    """Run fixed argument arrays; no shell. Child process inherits user context."""
     for command in commands:
         output("执行：" + " ".join(command))
         try:
-            result = runner(list(command), check=False)
+            # Intentionally preserve stdin for interactive npx Skills CLI.
+            # Environment, cwd and standard streams are inherited by default.
+            result = runner(list(command), check=False, shell=False)
         except OSError as exc:
             output(f"无法启动命令：{exc}")
             return False
@@ -159,7 +172,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("  " + " ".join(command))
     if agent.note:
         print("说明：" + agent.note)
-    print("\n安全提示：本工具不会读取 Vault、笔记、API Key 或插件配置。安装 Skills 会修改所选 Agent 自己的配置/技能目录。")
+    print("\n" + CHILD_PROCESS_WARNING)
     if args.agent == "npx-skills":
         print("额外提示：npx 将从 npm 下载并运行 Skills CLI，请确认你信任该工具链。")
     if input("如确认执行，请完整输入 INSTALL：").strip() != "INSTALL":
