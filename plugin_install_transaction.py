@@ -102,3 +102,22 @@ def restore_vault_state(vault, backup_path):
         else:
             raise ValueError("备份中包含不允许的路径：" + relative)
     return True
+
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser(description="Restore an ObsidianPluginManager plugin backup.")
+    parser.add_argument("--vault", required=True, help="Vault folder path")
+    parser.add_argument("--backup", required=True, help="Exact timestamped backup folder path")
+    args = parser.parse_args()
+    try:
+        restore_vault_state(args.vault, args.backup)
+    except Exception as exc:
+        print("恢复失败：" + str(exc))
+        return 1
+    print("已恢复备份中的插件目录与 community-plugins.json。")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
