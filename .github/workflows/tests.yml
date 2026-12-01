@@ -47,11 +47,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-      - name: Install mobile plugin dependencies
-        run: npm install --no-audit --no-fund
-      - uses: actions/setup-python@v5
+        with:
+          node-version: "20"
+      - uses: setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install mobile plugin dependencies
+        run: npm install --no-audit --no-fund
       - name: Check mobile runtime APIs
         run: python ../tools/check_mobile_runtime.py
       - name: Type-check mobile plugin
