@@ -36,6 +36,10 @@ PLUGINS = (
     ("Codeblock Customizer", "mugiwara85/CodeblockCustomizer"),
     ("CM Code Editor", "gapmiss/cm-code-editor"),
     ("PDF++", "RyotaUshio/obsidian-pdf-plus"),
+    ("Claudian", "YishenTu/claudian"),
+    ("Terminal", "polyipseity/obsidian-terminal"),
+    ("LanguageTool Integration", "Clemens-E/obsidian-languagetool-plugin"),
+    ("Whisper", "nikdanilov/whisper-obsidian-plugin"),
 )
 
 
