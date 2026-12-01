@@ -101,10 +101,11 @@ python3 obsidian_skills_manager.py --agent claude-code --action update
 
 ## 4. 安全边界
 
-- 本工具不读取 Vault 笔记、不扫描整个知识库、不收集 API Key/Token，也不把笔记上传到任何服务。
-- 安装只修改所选 AI Agent 自己的插件/技能配置目录，不修改 Obsidian 的 `.obsidian/plugins`、插件启用状态或笔记文件。
+- 管理器自身不读取 Vault 笔记、不扫描整个知识库、不收集 API Key/Token，也不把笔记上传到任何服务。
+- **重要：这不代表被启动的外部 CLI 也受同样限制。** Claude Code、Codex、npx Skills CLI 等子进程默认以当前登录用户权限运行，并继承当前终端的环境变量（其中可能含 API Key/Token）、工作目录、标准输入输出；它们可访问该用户有权访问的文件及网络。固定参数和 `shell=False` 只能降低命令注入风险，不能构成沙箱或阻止子进程读取凭据。
+- 运行安装前，应关闭含敏感 Token 的终端会话或使用不含这些变量的独立终端；确认 CLI/npm 包和上游仓库可信；将 Agent 的工作目录、文件访问和命令执行权限限制在必要范围。不要在包含 Company-Hub 交易策略、源代码或凭据的完整 Vault 上默认开放 Agent 权限。
+- 安装只修改所选 AI Agent 自己的插件/技能配置目录，不修改 Obsidian 的 `.obsidian/plugins`、插件启用状态或笔记文件；但外部 Agent 本身仍可能拥有超出本管理器的权限。
 - Skills 会指导 Agent 如何使用 Obsidian 文件格式和 CLI；实际可读写范围由 Agent 的工作目录、权限和工具授权决定。不要默认允许 Agent 访问整个 Company-Hub。
-- Company-Hub 若含交易策略、源代码、API 凭据或账户信息，应先排除凭据文件，并将 Agent 限定在明确允许的目录；写入和命令执行优先采用逐次确认。
 - `obsidian-cli` 与 `obsidian-headless` 的能力依赖本机是否安装/登录相应工具；安装 Skills 不会替你安装 Obsidian CLI、Headless 或模型。
 - 官方 README 没有承诺 iPhone、iPad 和 Android 本地 CLI 安装流程。本管理脚本只管理当前电脑上的 Agent CLI；移动端应通过相应官方应用/插件目录提供的功能另行验证，不能把桌面 CLI 支持等同于移动端支持。
 - 官方技能不保证 AI 答案正确，也不提供模型订阅、API 额度或本地模型。
@@ -117,6 +118,7 @@ python3 obsidian_skills_manager.py --agent claude-code --action update
 - [x] npx Skills CLI、Antigravity、Hermes、Kiro 命令纳入白名单。
 - [x] 检测 CLI 与 Skills 已安装状态明确区分。
 - [x] 安装前要求明确确认；命令不经过 shell；失败即停止。
+- [x] 明确披露子进程继承环境变量、当前用户权限和文件/网络访问能力；不宣称沙箱隔离。
 - [ ] 在 macOS 上分别验证 Claude Code 和 Codex 的真实安装。
 - [ ] 在 Windows 上验证 CLI 路径和交互式 npx 安装。
 - [ ] 对 Claude Code/Codex 的实际 Vault 访问权限做独立安全测试。
