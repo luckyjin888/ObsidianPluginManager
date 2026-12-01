@@ -40,6 +40,7 @@ def backup_vault_state(vault, plugin_ids):
             "created_at": stamp,
             "vault": str(vault),
             "plugin_ids": sorted(set(plugin_ids)),
+            "enabled_file_existed": enabled.exists(),
             "copied": copied,
         }
         (destination / "backup-manifest.json").write_text(
@@ -63,6 +64,23 @@ def restore_vault_state(vault, backup_path):
         raise ValueError("备份属于另一个 Vault，拒绝恢复")
     obsidian = vault / ".obsidian"
     plugin_root = obsidian / "plugins"
+    copied = set(manifest.get("copied", []))
+    # Remove newly-created state that did not exist before the transaction.
+    if not manifest.get("enabled_file_existed", False):
+        enabled_target = obsidian / "community-plugins.json"
+        if enabled_target.is_symlink():
+            raise ValueError("当前 community-plugins.json 是符号链接，拒绝回滚")
+        enabled_target.unlink(missing_ok=True)
+    copied_plugin_ids = {
+        item.split("/", 1)[1] for item in copied if item.startswith("plugins/")
+    }
+    for plugin_id in manifest.get("plugin_ids", []):
+        if plugin_id not in copied_plugin_ids:
+            target = plugin_root / plugin_id
+            if target.is_symlink():
+                raise ValueError("目标插件目录是符号链接，拒绝回滚：" + plugin_id)
+            if target.exists():
+                shutil.rmtree(target)
     for relative in manifest.get("copied", []):
         if relative == "community-plugins.json":
             source = backup / relative
