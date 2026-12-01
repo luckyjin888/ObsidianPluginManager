@@ -72,6 +72,23 @@ class PluginCatalogTests(unittest.TestCase):
         for platform in ("ios", "ipados", "android"):
             self.assertEqual(plugin["platforms"][platform]["status"], "incompatible")
 
+
+    def test_compatibility_metadata_has_valid_roles_and_overlap_targets(self):
+        ids = {plugin["id"] for plugin in self.catalog["plugins"]}
+        for plugin in self.catalog["plugins"]:
+            self.assertIsInstance(plugin["capabilities"], list)
+            self.assertTrue(plugin["recommended_role"])
+            self.assertIsInstance(plugin["default_enabled"], bool)
+            self.assertTrue(set(plugin["overlap_with"]).issubset(ids))
+            self.assertNotIn(plugin["id"], plugin["overlap_with"])
+
+    def test_audio_overlap_is_advisory_and_roles_are_distinct(self):
+        recorder = next(p for p in self.catalog["plugins"] if p["id"] == "advanced-audio-recorder")
+        whisper = next(p for p in self.catalog["plugins"] if p["id"] == "whisper")
+        self.assertIn("whisper", recorder["overlap_with"])
+        self.assertIn("advanced-audio-recorder", whisper["overlap_with"])
+        self.assertNotEqual(recorder["recommended_role"], whisper["recommended_role"])
+
     def test_manifest_false_does_not_mark_mobile_as_verified(self):
         for plugin in self.catalog["plugins"]:
             if plugin["manifest_is_desktop_only"] is False:
