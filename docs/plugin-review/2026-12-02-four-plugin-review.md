@@ -34,3 +34,13 @@
 ## 集成范围
 
 本次变更只把插件加入管理器目录、共享兼容性清单、Release 更新订阅和文档/测试。不会下载插件二进制、安装到 Company-Hub 或其他 Vault、启用插件、写入 API Key，也不会更改 main。
+
+
+## 管理器统一兼容性与安全安装规则
+
+- 插件目录使用人工审核的 `capabilities`、`overlap_with`、`recommended_role`、`risk_level` 与 `default_enabled` 元数据。
+- 管理器只对已明确标注的功能重叠发出提醒；提醒属于分工建议，不是技术冲突，不会禁止同时安装或启用。
+- Whisper 与 Advanced Audio Recorder 建议分别作为备选/主要录音转写入口；Claudian 与 Copilot 建议只指定一个主要 Agent 工作台；Terminal 是交互式 Shell 入口，不取代 Agent 或代码编辑器。
+- 高风险插件仍可由用户单独选择。Terminal 在安装/启用前说明它可以启动 Shell/系统进程、通常继承当前用户权限并可能访问 Vault 以外文件；管理器不自动执行命令，也不授予管理员权限。
+- 用户授权后、执行写入前，管理器备份本批次涉及的插件目录和 `community-plugins.json`；失败时尝试恢复原状态，成功时保留备份。该回滚不覆盖笔记正文，也不恢复未选中的插件目录。
+- 备份位于 Vault 同级的隐藏目录 `.<Vault名称>-plugin-manager-backups/`。回滚失败时会报告备份位置，供人工检查。
