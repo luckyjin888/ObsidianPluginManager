@@ -1115,8 +1115,14 @@ def explain_plugin_batch(vault, plan):
     say("权限：以当前登录用户权限运行 Obsidian CLI；不使用 sudo 或管理员权限。")
     say("影响：安装会向该 Vault 的 .obsidian/plugins/ 写入第三方插件文件；启用会允许 Obsidian 加载并运行插件代码。")
     say("安全边界：不修改笔记正文、不卸载或更新插件；每项操作后检查实际文件和启用状态。")
-    say("Templater 可执行 JavaScript 和系统命令，属于高风险插件；只有明确单独选择时才会纳入本次授权。")
-    say("恢复：可在 Obsidian 社区插件设置中禁用；卸载需另行确认，不会由本流程自动执行。")
+    high_risk = [item for item, _action in plan if item["id"] in {"templater-obsidian", "realclaudian", "terminal"}]
+    for item in high_risk:
+        if item["id"] == "terminal":
+            say("Terminal 风险提示：可启动 Shell/系统进程，通常继承当前用户权限，可能读写 Vault 以外文件；请检查终端配置档和命令。用户确认后可正常安装并启用。")
+        else:
+            say(f'高风险插件提示：{item["name"]} 可能执行代码或命令、读写 Vault；请确认你信任其来源和配置。')
+    say("管理器不会自动执行 Shell 命令，也不会授予管理员权限。")
+    say("恢复：本次操作前会创建备份；失败时尝试恢复本批次变更。")
     say("\n【10岁儿童比喻版】")
     say("我们先检查每个工具：没有的先放进工具箱，已经放进去但没打开的只打开开关，已经打开的就不再碰。")
     say("上面的清单就是这次要做的全部事情。你只需要同意一次；不同意就什么也不做。")
@@ -1217,7 +1223,7 @@ def offer_obsidian_plugins(vault):
         return
 
     say("\n请选择本次希望安装并启用的插件；已完成的插件不会重复操作。")
-    selected = select_numbered(actionable, exclude_all_ids={"templater-obsidian"})
+    selected = select_numbered(actionable, exclude_all_ids={"templater-obsidian", "realclaudian", "terminal"})
     if not selected:
         say("未选择插件；没有执行安装或启用。")
         return
@@ -1325,7 +1331,7 @@ RECOMMENDED_PLUGINS = [
     {"id":"copilot", "name":"Copilot", "purpose":"在 Obsidian 中接入 OpenCode、Claude Code、Codex 等 AI Agent，并提供 Quick Chat 与 Quick Ask",
      "repo":"logancyang/obsidian-copilot", "risk":"AGPL-3.0；Agent 可读取和修改 Vault 文件，需审查工具权限；Agent 后端仅桌面端，Quick Chat/Commands/Quick Ask 可用于移动端；部分托管功能收费"},
     {"id":"templater-obsidian", "name":"Templater", "purpose":"动态模板，可运行 JavaScript 和系统命令",
-     "repo":"SilentVoid13/Templater", "risk":"高风险：可执行任意 JavaScript 和系统命令；仅建议高级用户使用"}
+     "repo":"SilentVoid13/Templater", "risk":"高风险：可执行任意 JavaScript 和系统命令；仅建议高级用户使用"},
     {"id":"realclaudian", "name":"Claudian", "purpose":"在 Obsidian 中嵌入 Claude Code、Codex、OpenCode 等本地 AI Agent，支持读取/编辑 Vault、搜索和多步骤命令工作流",
      "repo":"YishenTu/claudian", "risk":"高风险：Agent 可读写 Vault、执行 Bash/系统命令，并将提示词、附件和工具输出发送给所选模型/服务商；官方声明仅支持桌面端，需要预先安装兼容 Agent CLI"},
     {"id":"terminal", "name":"Terminal", "purpose":"在 Obsidian 内集成终端、Shell、终端配置档和开发者控制台",
