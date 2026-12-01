@@ -23,7 +23,7 @@
 - 输出发现的线索与无法确认项；不把“没有命中规则”说成“安全”。
 - CLI 未注册时，可尝试创建当前用户级命令入口；执行前展示双版本说明并要求输入完整的 `YES`。
 - 程序先启动或聚焦 Obsidian，等待应用就绪后再执行无修改的 `obsidian help` 检查；如果 CLI 未启用，立即显示中文设置示意图并安全停止。
-- 将 Obsidian Git 与 12 个推荐社区插件纳入同一张 13 项管理清单。
+- 将 Obsidian Git 与 11 个推荐社区插件纳入同一张 12 项管理清单。
 - 新增优质开源插件推荐库：QuickAdd、Tasks、Excalidraw、Linter、Advanced Tables、Templater、Codeblock Customizer、CM Code Editor、PDF++、Advanced Audio Recorder、Large Language Models、Copilot；可按 ID 多选或选择全部。
 - 安装前实时核对 Obsidian 官方社区目录、GitHub 源码仓库、SPDX 开源许可证和仓库归档状态；未通过核验的插件跳过。
 - 安装与启用合并为一次批次授权：未安装的插件安装后启用，已安装但未启用的只启用，已启用的自动跳过。
@@ -58,7 +58,7 @@ python3 plugin_update_subscription.py
 
 插件目录支持检查 GitHub Release、下载并校验文件 SHA-256 与 manifest，并在当前设备具有明确的 `verified` 兼容性证据时，执行备份优先的安装/更新事务。事务只修改 `manifest.json`、`main.js` 和可选的 `styles.css`，保留 `data.json`、设置和未知文件；失败时尝试条件回滚。插件不会自动启用，用户可能需要手动重新加载并启用。
 
-**当前兼容性状态：** 现有目录中的 13 个插件尚无任何平台被标记为 `verified`，因此移动端管理器会阻止这些目录条目的自动安装，直到补齐对应平台的真实设备验证记录。原有 9 个插件的五平台状态为 `unknown`；Advanced Audio Recorder、Large Language Models、Copilot 和 CM Code Editor 的上游声明支持桌面和移动端，因此记录为 `declared_unverified`，但这仍不是本项目的真机验证。Copilot 的 Agent 后端仅支持桌面端，部分聊天/快捷功能可用于移动端。`isDesktopOnly: false` 不等于移动端已验证；没有对应设备实测证据时，安装流程会主动阻止安装。移动端构建与测试已纳入 Ubuntu、macOS、Windows CI，但 CI 和模拟适配器测试不等于 iPhone、iPad、Android 或桌面真机验证。原有 Windows/macOS Python 桌面程序仍保留。安装、更新和恢复步骤见 [多端安装与恢复指南](docs/multi-platform/P7_INSTALL_UPDATE_RECOVERY.md)。
+**当前兼容性状态：** 现有目录中的 13 个插件尚无任何平台被标记为 `verified`，因此移动端管理器会阻止这些目录条目的自动安装，直到补齐对应平台的真实设备验证记录。原有 9 个插件的五平台状态为 `unknown`；Advanced Audio Recorder、Large Language Models、Copilot 和 CM Code Editor 的上游声明支持桌面和移动端，因此记录为 `declared_unverified`，但这仍不是本项目的真机验证。Copilot 的 Agent 后端仅支持桌面端，部分聊天/快捷功能可用于移动端。 `isDesktopOnly: false` 不等于移动端已验证；没有对应设备实测证据时，安装流程会主动阻止安装。移动端构建与测试已纳入 Ubuntu、macOS、Windows CI，但 CI 和模拟适配器测试不等于 iPhone、iPad、Android 或桌面真机验证。原有 Windows/macOS Python 桌面程序仍保留。安装、更新和恢复步骤见 [多端安装与恢复指南](docs/multi-platform/P7_INSTALL_UPDATE_RECOVERY.md)。
 
 ## 环境要求
 
@@ -240,7 +240,6 @@ Windows、macOS、Linux 的真实安装路径测试仍需在对应系统上完�
 
 GNU General Public License v3.0 only，见 [LICENSE](LICENSE)。
 
-
 ## 参与社区建设
 
 欢迎所有人参与本项目：报告问题、测试不同平台、改善文档、翻译或提交代码都很有价值。普通贡献者无需仓库写入权限，可通过 Fork 和 Pull Request 提交修改。项目采用模块分工、核心审核、贡献者名单与积分认可制度。详情请阅读 [贡献指南](CONTRIBUTING.md)、[项目治理](GOVERNANCE.md) 和 [贡献者名单](CONTRIBUTORS.md)。
@@ -252,7 +251,6 @@ GNU General Public License v3.0 only，见 [LICENSE](LICENSE)。
 - [模板目录与使用说明](docs/template-catalog/README.md)
 - [上游项目与许可来源记录](docs/template-catalog/SOURCES.md)
 - [依赖与安全边界](docs/template-catalog/DEPENDENCIES.md)
-
 
 ## 官方 Obsidian Agent Skills
 
@@ -274,3 +272,9 @@ python3 obsidian_skills_manager.py --agent codex-cli --action install
 Codex 添加 marketplace 后，还需在 Codex / ChatGPT 桌面端插件目录中选择并安装 Obsidian；管理器不会把添加 marketplace 误报为安装完成。Claude Code 支持官方 CLI 安装与更新命令。其他兼容 Agent 可通过官方说明使用 `npx skills add`。完整支持列表、隐私边界、移动端限制和验收清单见 [官方 Obsidian Agent Skills 集成说明](docs/ai-skills/README.md)。
 
 管理器自身不会读取 Vault、笔记或 API Key，也不修改 `.obsidian/plugins`。但它启动的 Claude/Codex/npx 等外部子进程默认继承当前终端环境变量（可能包含 API Key/Token）、工作目录和当前用户权限，并可能访问该用户有权访问的文件及网络；固定参数和不使用 shell 不等于沙箱。执行前应使用不含敏感凭据的独立终端，并限制 Agent 的工作目录和工具权限。
+
+## 官方 Web Clipper 与 YouTube 字幕采集
+
+官方 [Obsidian Web Clipper](https://obsidian.md/help/web-clipper) 负责网页正文、选中文本、高亮和元数据剪藏；YouTube 字幕插件负责完整字幕与时间戳。两者互补，不互相替代。管理器将浏览器扩展与社区插件分开管理，不会把 Web Clipper 加入 `.obsidian/plugins/` 安装清单，也不会误报为已安装。
+
+推荐流程是先用 Web Clipper 保存视频页面信息和个人高亮，再用经过审查的字幕插件提取字幕，最后把两篇 Markdown 笔记互相链接。没有可用字幕时再考虑 Whisper。详细分工、隐私边界、移动端支持与候选插件审查见 [官方 Web Clipper + YouTube 字幕工作流](docs/web-clipper/README.md)。
