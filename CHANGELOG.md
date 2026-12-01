@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Added
+- 新增插件功能重叠分析与推荐分工元数据；重叠只提示、不阻止同时安装/启用。新增高风险插件的单独选择与知情确认，Terminal 明确提示 Shell/系统进程及当前用户权限风险。
+- 新增批量安装前的插件目录与启用清单备份；失败时尝试回滚，成功后保留备份。新增兼容性分析、备份/恢复及新安装插件回滚测试。
 - 将 Claudian（`realclaudian`）、Terminal（`terminal`）、LanguageTool Integration（`obsidian-languagetool-plugin`）和 Whisper（`whisper`）加入桌面安装清单、跨设备共享兼容性目录与 GitHub Releases 更新订阅；记录上游仓库、许可证、最低 Obsidian 版本、平台声明和隐私/执行风险。Claudian 的移动平台标记为 incompatible，其余平台仍为 declared_unverified，未将上游声明冒充真机验证。
 - 新增官方 Obsidian Agent Skills 独立管理器：支持检查本机 Agent CLI、按官方命令安装 Claude Code/Codex/兼容 Agent Skills，并提供 Claude Code 更新；安装前强制确认，固定参数调用、显式 shell=False，失败即停止；新增测试覆盖子进程安全警告。文档明确外部 Agent/npx 子进程会继承当前终端环境变量、工作目录和当前用户权限，不能将管理器的有限职责误解为子进程沙箱隔离。
 - 将 PDF++（`pdf-plus`）加入社区插件安装/启用目录与 GitHub Releases 更新订阅；记录其 MIT 上游仓库、Obsidian 最低版本要求及私有 API/实验性 PDF 编辑风险。
