@@ -252,3 +252,25 @@ GNU General Public License v3.0 only，见 [LICENSE](LICENSE)。
 - [模板目录与使用说明](docs/template-catalog/README.md)
 - [上游项目与许可来源记录](docs/template-catalog/SOURCES.md)
 - [依赖与安全边界](docs/template-catalog/DEPENDENCIES.md)
+
+
+## 官方 Obsidian Agent Skills
+
+本项目新增独立的官方 Skills 管理器，用于识别并安装 Obsidian 官方团队维护的 [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills)。**Skills 不是 Obsidian 社区插件**：它们为 Codex、Claude Code 等兼容 AI Agent 提供 Obsidian 专用操作能力，不提供模型或 API 额度。
+
+查看本机 Agent CLI：
+
+```bash
+python3 obsidian_skills_manager.py --action status
+```
+
+安装示例（执行前必须输入完整的 `INSTALL` 确认）：
+
+```bash
+python3 obsidian_skills_manager.py --agent claude-code --action install
+python3 obsidian_skills_manager.py --agent codex-cli --action install
+```
+
+Codex 添加 marketplace 后，还需在 Codex / ChatGPT 桌面端插件目录中选择并安装 Obsidian；管理器不会把添加 marketplace 误报为安装完成。Claude Code 支持官方 CLI 安装与更新命令。其他兼容 Agent 可通过官方说明使用 `npx skills add`。完整支持列表、隐私边界、移动端限制和验收清单见 [官方 Obsidian Agent Skills 集成说明](docs/ai-skills/README.md)。
+
+该模块不会读取 Vault、笔记或 API Key，不修改 `.obsidian/plugins`，也不会自动开放 Agent 的文件权限。对包含策略代码或凭据的 Vault，应先限定 Agent 工作目录并逐次确认写入/命令操作。
