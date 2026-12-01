@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
@@ -66,6 +67,8 @@ def restore_vault_state(vault, backup_path):
         raise ValueError("备份目录是符号链接，拒绝恢复")
     backup = backup_input.resolve()
     expected_root = vault.parent / ("." + vault.name + "-plugin-manager-backups")
+    if expected_root.is_symlink():
+        raise ValueError("备份根目录是符号链接，拒绝恢复")
     if backup.parent != expected_root.resolve():
         raise ValueError("备份路径不在该 Vault 对应的备份目录内")
     manifest_path = backup / "backup-manifest.json"
@@ -76,6 +79,12 @@ def restore_vault_state(vault, backup_path):
         raise ValueError("备份属于另一个 Vault，拒绝恢复")
     obsidian = vault / ".obsidian"
     plugin_root = obsidian / "plugins"
+    plugin_ids = manifest.get("plugin_ids", [])
+    if not isinstance(plugin_ids, list) or any(
+        not isinstance(plugin_id, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", plugin_id)
+        for plugin_id in plugin_ids
+    ):
+        raise ValueError("备份清单中的插件 ID 无效")
     copied = set(manifest.get("copied", []))
     # Remove newly-created state that did not exist before the transaction.
     if not manifest.get("enabled_file_existed", False):
@@ -86,7 +95,7 @@ def restore_vault_state(vault, backup_path):
     copied_plugin_ids = {
         item.split("/", 1)[1] for item in copied if item.startswith("plugins/")
     }
-    for plugin_id in manifest.get("plugin_ids", []):
+    for plugin_id in plugin_ids:
         if plugin_id not in copied_plugin_ids:
             target = plugin_root / plugin_id
             if target.is_symlink():
