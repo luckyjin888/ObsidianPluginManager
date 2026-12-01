@@ -1,6 +1,6 @@
 {
   "catalog_version": 1,
-  "generated_at": "2026-12-01",
+  "generated_at": "2026-12-02",
   "compatibility_policy": {
     "statuses": [
       "verified",
@@ -472,6 +472,154 @@
       ],
       "license": "AGPL-3.0",
       "catalog_notes": "AI agent and chat integration. Official community listing checked 2026-11-28: about 2.4M downloads, 130 releases, updated within hours, Desktop and Mobile, AGPL-3.0. Supports OpenCode, Claude Code, Codex, BYOK providers and local/OpenAI-compatible models. Agent backends are desktop-only while Quick Chat, Commands and Quick Ask are available on mobile. All five manager platform statuses remain declared_unverified pending device tests."
+    },
+    {
+      "id": "realclaudian",
+      "name": "Claudian",
+      "upstream_url": "https://github.com/YishenTu/claudian",
+      "manifest_is_desktop_only": true,
+      "manifest_checked_at": "2026-12-02",
+      "platforms": {
+        "windows": {
+          "status": "declared_unverified",
+          "evidence": "Official Obsidian listing declares Desktop only; no Windows device test is recorded by this manager."
+        },
+        "macos": {
+          "status": "declared_unverified",
+          "evidence": "Official Obsidian listing declares Desktop only; no macOS device test is recorded by this manager."
+        },
+        "ios": {
+          "status": "incompatible",
+          "evidence": "Upstream explicitly declares Desktop only; mobile installation is not supported."
+        },
+        "ipados": {
+          "status": "incompatible",
+          "evidence": "Upstream explicitly declares Desktop only; mobile installation is not supported."
+        },
+        "android": {
+          "status": "incompatible",
+          "evidence": "Upstream explicitly declares Desktop only; mobile installation is not supported."
+        }
+      },
+      "risk_level": "high",
+      "risk_notes": [
+        "Agent can read and write Vault files, search content, and execute shell/Bash commands; treat it as a privileged local agent, not a simple chat UI.",
+        "Prompts, attached files, images and tool outputs are sent to the selected provider (for example Anthropic/OpenAI or configured agent services).",
+        "Requires a separately installed compatible agent harness such as Claude Code, Codex, OpenCode or another listed runtime; the Obsidian plugin alone does not supply the model or subscription."
+      ],
+      "license": "MIT",
+      "catalog_notes": "Official Obsidian community listing checked 2026-12-02: plugin ID realclaudian, minimum Obsidian 1.13.0+, Desktop only, MIT. Embeds Claude Code, Codex and other local agents. Windows/macOS are declared_unverified; iOS/iPadOS/Android are incompatible because upstream explicitly declares Desktop only. No real-device verification has been recorded."
+    },
+    {
+      "id": "terminal",
+      "name": "Terminal",
+      "upstream_url": "https://github.com/polyipseity/obsidian-terminal",
+      "manifest_is_desktop_only": false,
+      "manifest_checked_at": "2026-12-02",
+      "platforms": {
+        "windows": {
+          "status": "declared_unverified",
+          "evidence": "Official Obsidian community listing declares Desktop and Mobile; manager has not performed device-specific testing. The upstream documentation says mobile use is much less useful and primarily exposes the developer console."
+        },
+        "macos": {
+          "status": "declared_unverified",
+          "evidence": "Official Obsidian community listing declares Desktop and Mobile; manager has not performed device-specific testing. The upstream documentation says mobile use is much less useful and primarily exposes the developer console."
+        },
+        "ios": {
+          "status": "declared_unverified",
+          "evidence": "Official Obsidian community listing declares Desktop and Mobile; manager has not performed device-specific testing. The upstream documentation says mobile use is much less useful and primarily exposes the developer console."
+        },
+        "ipados": {
+          "status": "declared_unverified",
+          "evidence": "Official Obsidian community listing declares Desktop and Mobile; manager has not performed device-specific testing. The upstream documentation says mobile use is much less useful and primarily exposes the developer console."
+        },
+        "android": {
+          "status": "declared_unverified",
+          "evidence": "Official Obsidian community listing declares Desktop and Mobile; manager has not performed device-specific testing. The upstream documentation says mobile use is much less useful and primarily exposes the developer console."
+        }
+      },
+      "risk_level": "high",
+      "risk_notes": [
+        "Can launch external terminals, shells, programs and configured commands with the current user's permissions; review terminal profiles and commands before use.",
+        "When terminal is focused, Obsidian and plugin hotkeys may be intercepted; inspect hotkey conflicts and the key-interception setting.",
+        "On Windows, optional Python and console-host behavior have extra setup requirements; mobile behavior is limited and must not be treated as a full desktop shell."
+      ],
+      "license": "AGPL-3.0",
+      "catalog_notes": "Official Obsidian community listing checked 2026-12-02: plugin ID terminal, minimum Obsidian 1.4.11+, Desktop and Mobile, AGPL-3.0. Integrates shells, terminal profiles, history and an emulated developer console. All five platforms remain declared_unverified; upstream says mobile functionality is much more limited than desktop."
+    },
+    {
+      "id": "obsidian-languagetool-plugin",
+      "name": "LanguageTool Integration",
+      "upstream_url": "https://github.com/Clemens-E/obsidian-languagetool-plugin",
+      "manifest_is_desktop_only": false,
+      "manifest_checked_at": "2026-12-02",
+      "platforms": {
+        "windows": {
+          "status": "declared_unverified",
+          "evidence": "Official Obsidian community listing declares Desktop and Mobile; no device-specific test is recorded by this manager."
+        },
+        "macos": {
+          "status": "declared_unverified",
+          "evidence": "Official Obsidian community listing declares Desktop and Mobile; no device-specific test is recorded by this manager."
+        },
+        "ios": {
+          "status": "declared_unverified",
+          "evidence": "Official Obsidian community listing declares Desktop and Mobile; no device-specific test is recorded by this manager."
+        },
+        "ipados": {
+          "status": "declared_unverified",
+          "evidence": "Official Obsidian community listing declares Desktop and Mobile; no device-specific test is recorded by this manager."
+        },
+        "android": {
+          "status": "declared_unverified",
+          "evidence": "Official Obsidian community listing declares Desktop and Mobile; no device-specific test is recorded by this manager."
+        }
+      },
+      "risk_level": "medium",
+      "risk_notes": [
+        "The selected text, whole document, or changed lines sent for autocheck are transmitted to the configured LanguageTool endpoint; this is not a whole-Vault upload.",
+        "Public and Premium endpoints are cloud services; a self-hosted LanguageTool server is available for users who want text to stay on their own infrastructure.",
+        "Premium API credentials should use Obsidian SecretStorage on supported Obsidian versions; secret storage is device-local and does not sync."
+      ],
+      "license": "AGPL-3.0",
+      "catalog_notes": "Official Obsidian community listing checked 2026-12-02: plugin ID obsidian-languagetool-plugin, minimum Obsidian 1.8.10+, Desktop and Mobile, AGPL-3.0. Checks spelling and grammar on selected text or whole notes, with optional autocheck. All five manager platform statuses remain declared_unverified pending real-device tests."
+    },
+    {
+      "id": "whisper",
+      "name": "Whisper",
+      "upstream_url": "https://github.com/nikdanilov/whisper-obsidian-plugin",
+      "manifest_is_desktop_only": false,
+      "manifest_checked_at": "2026-12-02",
+      "platforms": {
+        "windows": {
+          "status": "declared_unverified",
+          "evidence": "Official Obsidian community listing declares Desktop and Mobile; no device-specific test is recorded by this manager."
+        },
+        "macos": {
+          "status": "declared_unverified",
+          "evidence": "Official Obsidian community listing declares Desktop and Mobile; no device-specific test is recorded by this manager."
+        },
+        "ios": {
+          "status": "declared_unverified",
+          "evidence": "Official Obsidian community listing declares Desktop and Mobile; no device-specific test is recorded by this manager."
+        },
+        "ipados": {
+          "status": "declared_unverified",
+          "evidence": "Official Obsidian community listing declares Desktop and Mobile; no device-specific test is recorded by this manager."
+        },
+        "android": {
+          "status": "declared_unverified",
+          "evidence": "Official Obsidian community listing declares Desktop and Mobile; no device-specific test is recorded by this manager."
+        }
+      },
+      "risk_level": "medium",
+      "risk_notes": [
+        "Recorded or uploaded audio is sent to the configured Whisper-compatible transcription provider (for example OpenAI, Groq, Azure or another compatible endpoint).",
+        "Optional LLM post-processing sends transcription text to the selected LLM provider; do not enable it for sensitive recordings without reviewing the provider and endpoint.",
+        "Requires microphone permission for recording and a configured provider/API credential; local endpoint support depends on the selected compatible service."
+      ],
+      "license": "MIT",
+      "catalog_notes": "Official Obsidian community listing checked 2026-12-02: plugin ID whisper, minimum Obsidian 1.12.7+, Desktop and Mobile, MIT. Supports recording or uploading audio, Whisper-compatible transcription, optional LLM post-processing, and note templates. All five manager platform statuses remain declared_unverified pending real-device tests."
     }
   ]
 }
