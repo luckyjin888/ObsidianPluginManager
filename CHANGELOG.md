@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- 新增官方 Obsidian Agent Skills 独立管理器：支持检查本机 Agent CLI、按官方命令安装 Claude Code/Codex/兼容 Agent Skills，并提供 Claude Code 更新；安装前强制确认，固定参数调用、显式 shell=False，失败即停止；新增测试覆盖子进程安全警告。文档明确外部 Agent/npx 子进程会继承当前终端环境变量、工作目录和当前用户权限，不能将管理器的有限职责误解为子进程沙箱隔离。
 - 将 PDF++（`pdf-plus`）加入社区插件安装/启用目录与 GitHub Releases 更新订阅；记录其 MIT 上游仓库、Obsidian 最低版本要求及私有 API/实验性 PDF 编辑风险。
 - 将 CM Code Editor（`cm-code-editor`）加入桌面 Python 插件安装清单、跨设备共享插件目录和 GitHub Releases 更新订阅；核验上游 MIT 许可证、Obsidian 1.13.0 最低版本及 Desktop/Mobile 声明，五个平台均保持 `declared_unverified`，不冒充真机验证。
 - 版本更新至 0.6.7。
