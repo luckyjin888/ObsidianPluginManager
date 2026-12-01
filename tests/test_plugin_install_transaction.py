@@ -47,7 +47,10 @@ class PluginInstallTransactionTests(unittest.TestCase):
             plugins.mkdir(parents=True)
             outside = root / "outside"
             outside.mkdir()
-            (plugins / "terminal").symlink_to(outside, target_is_directory=True)
+            try:
+                (plugins / "terminal").symlink_to(outside, target_is_directory=True)
+            except OSError:
+                self.skipTest("当前 CI runner 不允许创建符号链接")
             with self.assertRaises(ValueError):
                 backup_vault_state(vault, ["terminal"])
 
