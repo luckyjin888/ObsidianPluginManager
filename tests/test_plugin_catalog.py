@@ -52,6 +52,26 @@ class PluginCatalogTests(unittest.TestCase):
         installer_plugin = next(p for p in RECOMMENDED_PLUGINS if p["id"] == "cm-code-editor")
         self.assertEqual(installer_plugin["repo"], "gapmiss/cm-code-editor")
 
+    def test_four_requested_plugins_are_catalogued_with_platform_evidence(self):
+        expected = {
+            "realclaudian": ("https://github.com/YishenTu/claudian", "MIT"),
+            "terminal": ("https://github.com/polyipseity/obsidian-terminal", "AGPL-3.0"),
+            "obsidian-languagetool-plugin": ("https://github.com/Clemens-E/obsidian-languagetool-plugin", "AGPL-3.0"),
+            "whisper": ("https://github.com/nikdanilov/whisper-obsidian-plugin", "MIT"),
+        }
+        for plugin_id, (upstream_url, license_name) in expected.items():
+            plugin = next(p for p in self.catalog["plugins"] if p["id"] == plugin_id)
+            self.assertEqual(plugin["upstream_url"], upstream_url)
+            self.assertEqual(plugin["license"], license_name)
+            self.assertTrue(all(record["status"] != "verified" for record in plugin["platforms"].values()))
+            installer_plugin = next(p for p in RECOMMENDED_PLUGINS if p["id"] == plugin_id)
+            self.assertEqual(installer_plugin["repo"], upstream_url.removeprefix("https://github.com/"))
+
+    def test_claudian_is_not_declared_mobile_compatible(self):
+        plugin = next(p for p in self.catalog["plugins"] if p["id"] == "realclaudian")
+        for platform in ("ios", "ipados", "android"):
+            self.assertEqual(plugin["platforms"][platform]["status"], "incompatible")
+
     def test_manifest_false_does_not_mark_mobile_as_verified(self):
         for plugin in self.catalog["plugins"]:
             if plugin["manifest_is_desktop_only"] is False:
