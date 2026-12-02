@@ -1372,7 +1372,9 @@ RECOMMENDED_PLUGINS = [
     {"id":"obsidian-languagetool-plugin", "name":"LanguageTool Integration", "purpose":"在编辑器中检查拼写、语法和表达，可检查全文/选中文本或输入时自动检查",
      "repo":"Clemens-E/obsidian-languagetool-plugin", "risk":"中风险：被检查的全文、选区或变更行会发送到配置的 LanguageTool 服务；可使用公共/付费 API 或自建服务器。Premium 凭据应优先使用 Obsidian SecretStorage"},
     {"id":"whisper", "name":"Whisper", "purpose":"在 Obsidian 中录音或上传音频，使用 Whisper 兼容 API 转写，并可调用 LLM 清理口语、格式化 Markdown 和提取行动项",
-     "repo":"nikdanilov/whisper-obsidian-plugin", "risk":"中高风险：录音/上传的音频会发送给用户配置的 Whisper 兼容服务，启用 LLM 后处理时转写文本也会发送给对应模型服务；需要麦克风权限和 API 配置"}
+     "repo":"nikdanilov/whisper-obsidian-plugin", "risk":"中高风险：录音/上传的音频会发送给用户配置的 Whisper 兼容服务，启用 LLM 后处理时转写文本也会发送给对应模型服务；需要麦克风权限和 API 配置"},
+    {"id":"ytranscript", "name":"YTranscript", "purpose":"从 YouTube 提取字幕，在笔记中插入带可点击时间戳的转录文本；移动端支持命令插入，桌面端提供侧边栏搜索",
+     "repo":"lstrzepek/obsidian-yt-transcript", "risk":"MIT；直接向 YouTube 请求字幕轨道，不需要单独 API Key 或账号；插入命令会读取一次剪贴板以预填链接。上游声明支持桌面和移动端，管理器尚未进行五端实机验证"}
 
 ]
 
