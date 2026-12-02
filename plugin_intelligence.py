@@ -113,6 +113,55 @@ def relation_records(plugins: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return list(pairs.values())
 
 
+
+def compare_same_category(plugins: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Create evidence-labelled pairwise comparisons for plugins in the same category."""
+    from itertools import combinations
+
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for item in plugins:
+        category = item.get("category", "uncategorized")
+        if category != "uncategorized":
+            groups.setdefault(category, []).append(item)
+
+    comparisons = []
+    for category, members in sorted(groups.items()):
+        for left, right in combinations(sorted(members, key=lambda row: row["id"]), 2):
+            left_caps = set(left.get("capabilities", []))
+            right_caps = set(right.get("capabilities", []))
+            left_platforms = left.get("platforms", {})
+            right_platforms = right.get("platforms", {})
+            platform_differences = {}
+            for platform in sorted(set(left_platforms) | set(right_platforms)):
+                a = (left_platforms.get(platform) or {}).get("status", "unknown")
+                b = (right_platforms.get(platform) or {}).get("status", "unknown")
+                if a != b:
+                    platform_differences[platform] = {left["id"]: a, right["id"]: b}
+            comparisons.append({
+                "category": category,
+                "plugin_ids": [left["id"], right["id"]],
+                "names": [left.get("name", left["id"]), right.get("name", right["id"])],
+                "shared_capabilities": sorted(left_caps & right_caps),
+                "unique_capabilities": {
+                    left["id"]: sorted(left_caps - right_caps),
+                    right["id"]: sorted(right_caps - left_caps),
+                },
+                "recommended_roles": {
+                    left["id"]: left.get("recommended_role"),
+                    right["id"]: right.get("recommended_role"),
+                },
+                "risk_levels": {
+                    left["id"]: left.get("risk_level", "unknown"),
+                    right["id"]: right.get("risk_level", "unknown"),
+                },
+                "platform_differences": platform_differences,
+                "relationship": "same-category-different-scope",
+                "evidence_status": "derived-from-reviewed-project-catalogue",
+                "conflict": "not-established",
+            })
+    return comparisons
+
+
 def build_catalog(
     vault: Path,
     enrich: bool = True,
@@ -200,6 +249,7 @@ def build_catalog(
         "taxonomy": {key: {"label": value["label"], "keywords": sorted(value["keywords"])} for key, value in TAXONOMY.items()},
         "plugins": records,
         "relationships": relation_records(reviewed),
+        "category_comparisons": compare_same_category(records),
         "data_quality": {
             "errors": errors,
             "unknown_is_not_zero": True,
