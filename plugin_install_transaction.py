@@ -79,6 +79,8 @@ def restore_vault_state(vault, backup_path):
         raise ValueError("备份属于另一个 Vault，拒绝恢复")
     obsidian = vault / ".obsidian"
     plugin_root = obsidian / "plugins"
+    if obsidian.is_symlink() or plugin_root.is_symlink():
+        raise ValueError("Vault 的 .obsidian 或 plugins 目录是符号链接，拒绝恢复")
     plugin_ids = manifest.get("plugin_ids", [])
     if not isinstance(plugin_ids, list) or any(
         not isinstance(plugin_id, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", plugin_id)
