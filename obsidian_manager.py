@@ -1386,6 +1386,31 @@ def normalize_repo(repo):
     value = re.sub(r"^https?://github.com/", "", str(repo or "").strip()).strip("/")
     return re.sub(r"\.git$", "", value).lower()
 
+
+def offer_20y_capture(vault):
+    """Offer the local 20Y note-intake workflow after the user selects a Vault."""
+    if not ask_yes_no("是否启动 20Y 网页 / YouTube 采集？"):
+        return
+    url = ask("请粘贴网页或 YouTube 链接（留空取消）：").strip()
+    if not url:
+        say("已取消 20Y 采集；没有创建笔记。")
+        return
+    title = ask("笔记标题（可留空，自动使用网站域名）：").strip()
+    script = Path(__file__).resolve().parent / "tools" / "20y_capture.py"
+    command = [sys.executable, str(script), url, "--vault", str(vault)]
+    if title:
+        command.extend(["--title", title])
+    try:
+        result = subprocess.run(command, check=False, timeout=30)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        say(f"20Y 启动失败：{exc}")
+        return
+    if result.returncode:
+        say("20Y 没有创建采集笔记，请检查上面的错误信息。")
+    else:
+        say("20Y 采集笔记入口已创建。网页正文/字幕仍需通过对应上游工具采集。")
+
+
 def main():
     if sys.version_info < (3, 10):
         say("需要 Python 3.10 或更高版本。")
@@ -1475,6 +1500,7 @@ def main():
         # manager has completed its install/enable flow and the Vault state
         # has been re-read from disk.
         configure_quickadd_shortcuts(vault, cli, ask_yes_no, say, ask, obsidian_is_running, lambda: launch_obsidian(app))
+        offer_20y_capture(vault)
     else:
         say("未执行插件安装或启用：当前没有可用的 Obsidian CLI。")
     say("\n检查结束。本工具只执行用户对本次插件清单一次明确授权的操作；未读取笔记正文。")
