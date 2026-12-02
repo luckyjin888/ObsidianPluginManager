@@ -23,8 +23,8 @@
 - 输出发现的线索与无法确认项；不把“没有命中规则”说成“安全”。
 - CLI 未注册时，可尝试创建当前用户级命令入口；执行前展示双版本说明并要求输入完整的 `YES`。
 - 程序先启动或聚焦 Obsidian，等待应用就绪后再执行无修改的 `obsidian help` 检查；如果 CLI 未启用，立即显示中文设置示意图并安全停止。
-- 将 Obsidian Git 与 12 个推荐社区插件纳入同一张 13 项管理清单。
-- 新增优质开源插件推荐库：QuickAdd、Tasks、Excalidraw、Linter、Advanced Tables、Templater、Codeblock Customizer、CM Code Editor、PDF++、Advanced Audio Recorder、Large Language Models、Copilot；可按 ID 多选或选择全部。
+- 将 Obsidian Git 与 17 个推荐社区插件纳入同一张 18 项管理清单。
+- 新增优质开源插件推荐库：QuickAdd、Tasks、Excalidraw、Linter、Advanced Tables、Templater、Codeblock Customizer、CM Code Editor、PDF++、Advanced Audio Recorder、Large Language Models、Copilot、Claudian、Terminal、LanguageTool Integration、Whisper、YTranscript；可按 ID 多选或选择全部。
 - 安装前实时核对 Obsidian 官方社区目录、GitHub 源码仓库、SPDX 开源许可证和仓库归档状态；未通过核验的插件跳过。
 - 安装与启用合并为一次批次授权：未安装的插件安装后启用，已安装但未启用的只启用，已启用的自动跳过。
 - 新增 CM Code Editor：在 Obsidian 内直接查看和编辑 Python、SQL、JSON、Shell 等代码文件；与现有 Large Language Models / Copilot 组合使用，可进一步分析代码。代码编辑器不负责运行或调试程序。
@@ -38,7 +38,7 @@
 python3 plugin_update_subscription.py
 ```
 
-首次运行会为十个插件建立本地版本基线，不把当前版本误报为新更新。之后再次运行时，只报告新发布的 Release；服务器返回 HTTP 304 时复用缓存。缓存保存在当前用户的系统缓存目录，不写入 Vault 或仓库。
+首次运行会为十五个插件建立本地版本基线，不把当前版本误报为新更新。之后再次运行时，只报告新发布的 Release；服务器返回 HTTP 304 时复用缓存。缓存保存在当前用户的系统缓存目录，不写入 Vault 或仓库。
 
 可选认证：如果公开 API 配额不足，可在启动订阅检查器的本机终端会话中设置 `GITHUB_TOKEN`、`GH_TOKEN` 或 `GITHUB_PAT`。建议使用仅对所需仓库授予 **Contents: Read-only** 的 Fine-grained token。Token 只用于本订阅模块访问 GitHub Releases API，不用于安装器、来源/许可证核验或写入接口；不会写入 Vault、仓库、缓存、日志或插件配置。不要把 Token 粘贴到项目配置文件或提交到 Git。
 
@@ -172,7 +172,7 @@ conda install ca-certificates certifi openssl
 
 ## 社区插件统一安装与启用
 
-程序将 Obsidian Git 与 11 个推荐插件放在同一张清单中，共 12 个插件。每次运行先检查所选 Vault 中的安装状态（插件目录内的 `manifest.json`）和启用状态（`.obsidian/community-plugins.json`）。
+程序将 Obsidian Git 与 16 个推荐插件放在同一张清单中，共 18 个插件。每次运行先检查所选 Vault 中的安装状态（插件目录内的 `manifest.json`）和启用状态（`.obsidian/community-plugins.json`）。
 
 | 插件 | ID | 用途 | 特别风险 |
 |---|---|---|---|
@@ -188,25 +188,39 @@ conda install ca-certificates certifi openssl
 | Advanced Audio Recorder | `advanced-audio-recorder` | Obsidian 内录音、暂停/续录、音频转写、可选 AI 总结与说话人标签 | 当前上游要求 Obsidian 1.14.4+；云端转写/AI 后处理会向用户选择的服务商发送音频/文本；上游声明支持桌面和移动端，但管理器五端状态尚未实机验证 |
 | Large Language Models | `large-language-models` | 在 Obsidian 内与 GPT、Claude、Gemini、Mistral、Ollama 等云端或本地模型聊天 | MIT；云端请求会发送用户选定的提示词/笔记上下文；本地模型需另行运行；MCP 服务仅桌面端且默认关闭 |
 | Copilot | `copilot` | 将 OpenCode、Claude Code、Codex 等 AI Agent 接入 Vault，并提供 Quick Chat/Quick Ask | AGPL-3.0；Agent 可读取/修改 Vault；Agent 后端仅桌面端，部分聊天功能支持移动端；部分托管能力收费 |
+| Claudian | `realclaudian` | 在 Vault 中嵌入 Claude Code、Codex、OpenCode 等 AI Agent | MIT；高风险：可读写 Vault、执行 Shell 命令；仅桌面端；需单独安装 Agent CLI |
+| Terminal | `terminal` | 在 Obsidian 中集成 Shell、终端配置档和开发者控制台 | AGPL-3.0；高风险：可启动系统进程和执行命令；移动端用途有限 |
+| LanguageTool Integration | `obsidian-languagetool-plugin` | 拼写、语法和表达校对，支持全文/选区和自动检查 | AGPL-3.0；中风险：被检查的文字会发送到配置的 LanguageTool 服务；可自建服务 |
+| Whisper | `whisper` | 录音/上传音频并转写，可选 LLM 后处理 | MIT；中高风险：音频及可选转写文本会发送到所选服务商；需要麦克风权限 |
 
 ### 统一操作规则
 
 1. 未安装、未启用：一次授权后先安装，再启用。
-2. 已安装、未启用：一次授权后只启用，不重复安装。
-3. 已安装、已启用：自动跳过，不重复操作。
-4. 启用状态文件格式异常，或启用列表与插件文件不一致：停止操作，不猜测状态。
-5. 安装或启用失败、状态无法验证：停止后续批量操作，并如实报告；不把 CLI 返回成功直接当作最终成功。
-6. 每次批次只展示一次完整的双版本说明并询问一次授权。拒绝或回车取消时，不执行该批次任何安装/启用操作。
+2. 功能重叠不等于技术冲突：管理器会提示重叠并建议分工，但允许同时安装、启用，不强制互斥。
+3. 已安装、未启用：一次授权后只启用，不重复安装。
+4. 已安装、已启用：自动跳过，不重复操作。
+5. 启用状态文件格式异常，或启用列表与插件文件不一致：停止操作，不猜测状态。
+6. 安装或启用失败、状态无法验证：停止后续批量操作，并如实报告；不把 CLI 返回成功直接当作最终成功。
+7. 每次批次只展示一次完整的双版本说明并询问一次授权。拒绝或回车取消时，不执行该批次任何安装/启用操作。
+
+**备份与恢复：** 用户确认后、首次写入前，管理器会把本批次涉及的插件目录（若原本存在）和 `community-plugins.json` 备份到 Vault 同级目录 `.<Vault名称>-plugin-manager-backups/`。每次批次使用独立时间戳目录；失败时自动尝试回滚，成功时保留备份。回滚只恢复本批次选中的插件目录与启用清单，不恢复笔记正文或其他插件配置。请勿手动删除备份目录。需要人工恢复时，先完全退出 Obsidian，再运行：
+
+```bash
+python3 plugin_install_transaction.py --vault "/path/to/YourVault" --backup "/path/to/.YourVault-plugin-manager-backups/TIMESTAMP"
+```
+
+恢复前请确认备份路径和 Vault 路径匹配。
 
 **标准专业版：** 用户确认前，程序会列出每个插件本次将执行的具体动作、Vault 路径、权限、写入位置和风险。授权后以当前用户权限执行 Obsidian CLI，不使用 sudo 或管理员权限。安装后验证 manifest，启用后验证 `community-plugins.json`。本流程不卸载、不更新插件，也不修改笔记正文。
 
 **10岁儿童比喻版：** 先看看工具箱：没有的工具先放进去，再打开开关；已经放进去但没打开的，只打开开关；已经打开的就不碰。程序先把这次要做的事全部告诉你，你同意一次才开始。中途出错就停下来告诉你，不会假装已经完成。
 
-### 选择插件与高风险保护
+### 选择插件与风险提示
 
 - 输入序号或逗号分隔的序号，可以选择部分插件。
-- 输入 `all` 会选择普通插件，并自动排除高风险的 Templater。
-- 如果确实需要 Templater，必须单独输入它对应的序号；程序仍会在同一次批次授权说明中突出显示它可执行 JavaScript 和系统命令的风险。
+- 输入 `all` 会选择普通插件，并自动排除 Templater、Claudian、Terminal 等高风险插件；用户仍可单独选择它们，管理器不会禁止安装或启用。
+- Terminal 会启动 Shell/系统进程，通常继承当前用户权限，可能访问或修改 Vault 以外文件；管理器会在安装/启用前明确提示，且不会自动执行命令或授予管理员权限。
+- 如需 Templater、Claudian 或 Terminal，单独输入对应序号即可；程序会突出显示风险。高风险不等于禁止使用。
 - 选择全部时，已安装且已启用的插件仍会显示为“跳过”，不会重复安装或启用。
 - 安装前仍会核验 Obsidian 官方社区目录中的插件 ID、仓库来源、GitHub SPDX 开源许可证和仓库归档状态；核验失败的插件会跳过。
 - CLI 需要 Obsidian 正在运行，并且已在设置中启用、注册。安装社区插件还需 Obsidian 允许社区插件（Restricted Mode 可能需要由用户在设置中关闭）。程序不会自动更改这些安全设置。
@@ -274,3 +288,15 @@ python3 obsidian_skills_manager.py --agent codex-cli --action install
 Codex 添加 marketplace 后，还需在 Codex / ChatGPT 桌面端插件目录中选择并安装 Obsidian；管理器不会把添加 marketplace 误报为安装完成。Claude Code 支持官方 CLI 安装与更新命令。其他兼容 Agent 可通过官方说明使用 `npx skills add`。完整支持列表、隐私边界、移动端限制和验收清单见 [官方 Obsidian Agent Skills 集成说明](docs/ai-skills/README.md)。
 
 管理器自身不会读取 Vault、笔记或 API Key，也不修改 `.obsidian/plugins`。但它启动的 Claude/Codex/npx 等外部子进程默认继承当前终端环境变量（可能包含 API Key/Token）、工作目录和当前用户权限，并可能访问该用户有权访问的文件及网络；固定参数和不使用 shell 不等于沙箱。执行前应使用不含敏感凭据的独立终端，并限制 Agent 的工作目录和工具权限。
+
+
+## 20Y 网页与 YouTube 统一采集入口
+
+20Y 提供本地 Markdown 采集笔记入口：
+
+```bash
+python3 tools/20y_capture.py "https://example.com/article" --vault "/path/to/Company-Hub" --title "文章标题"
+python3 tools/20y_capture.py "https://youtu.be/VIDEO_ID" --vault "/path/to/Company-Hub"
+```
+
+默认保存到 Vault 的 `资料收藏/20Y/`，自动识别网页/YouTube，拒绝重复来源和不安全路径。网页正文由官方 [Obsidian Web Clipper](https://obsidian.md/help/web-clipper) 剪藏；YouTube 字幕由 YTranscript / YouTube Transcript Fetcher 提取；无可用字幕时再使用 Whisper。管理器不重写这些引擎，不抓取网络内容、不上传笔记、不调用云端 AI。完整流程、模板结构和隐私边界见 [20Y 工作流说明](docs/web-clipper/README.md)。

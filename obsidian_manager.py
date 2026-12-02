@@ -8,6 +8,8 @@ import json, os, platform, re, shutil, subprocess, sys, ssl, time, urllib.error,
 from pathlib import Path
 
 from quickadd_shortcuts import configure_quickadd_shortcuts
+from plugin_compatibility import analyze_plugin_compatibility, format_overlap_notices
+from plugin_install_transaction import backup_vault_state, restore_vault_state
 from datetime import datetime, timezone
 
 VERSION = "0.6.7"
@@ -1115,8 +1117,14 @@ def explain_plugin_batch(vault, plan):
     say("权限：以当前登录用户权限运行 Obsidian CLI；不使用 sudo 或管理员权限。")
     say("影响：安装会向该 Vault 的 .obsidian/plugins/ 写入第三方插件文件；启用会允许 Obsidian 加载并运行插件代码。")
     say("安全边界：不修改笔记正文、不卸载或更新插件；每项操作后检查实际文件和启用状态。")
-    say("Templater 可执行 JavaScript 和系统命令，属于高风险插件；只有明确单独选择时才会纳入本次授权。")
-    say("恢复：可在 Obsidian 社区插件设置中禁用；卸载需另行确认，不会由本流程自动执行。")
+    high_risk = [item for item, _action in plan if item["id"] in {"templater-obsidian", "realclaudian", "terminal"}]
+    for item in high_risk:
+        if item["id"] == "terminal":
+            say("Terminal 风险提示：可启动 Shell/系统进程，通常继承当前用户权限，可能读写 Vault 以外文件；请检查终端配置档和命令。用户确认后可正常安装并启用。")
+        else:
+            say(f'高风险插件提示：{item["name"]} 可能执行代码或命令、读写 Vault；请确认你信任其来源和配置。')
+    say("管理器不会自动执行 Shell 命令，也不会授予管理员权限。")
+    say("恢复：本次操作前会创建备份；失败时尝试恢复本批次变更。")
     say("\n【10岁儿童比喻版】")
     say("我们先检查每个工具：没有的先放进工具箱，已经放进去但没打开的只打开开关，已经打开的就不再碰。")
     say("上面的清单就是这次要做的全部事情。你只需要同意一次；不同意就什么也不做。")
@@ -1217,7 +1225,7 @@ def offer_obsidian_plugins(vault):
         return
 
     say("\n请选择本次希望安装并启用的插件；已完成的插件不会重复操作。")
-    selected = select_numbered(actionable, exclude_all_ids={"templater-obsidian"})
+    selected = select_numbered(actionable, exclude_all_ids={"templater-obsidian", "realclaudian", "terminal"})
     if not selected:
         say("未选择插件；没有执行安装或启用。")
         return
@@ -1264,6 +1272,19 @@ def offer_obsidian_plugins(vault):
 
     plan = [(item, plugin_action(item["id"], installed_ids, enabled_ids))
             for item in verified]
+    # Compatibility metadata is advisory: overlap never blocks installation.
+    metadata_path = Path(__file__).resolve().parent / "shared" / "plugin-catalog.json"
+    try:
+        metadata_plugins = json.loads(metadata_path.read_text(encoding="utf-8")).get("plugins", [])
+        overlap_notices = analyze_plugin_compatibility(metadata_plugins, {item["id"] for item, _ in plan})
+        if overlap_notices:
+            say("\n【功能重叠提醒】")
+            for line in format_overlap_notices(overlap_notices):
+                say(line)
+            say("以上只是功能分工建议，不是技术冲突；你仍可同时安装和启用这些插件。")
+    except (OSError, ValueError, TypeError) as exc:
+        say(f"兼容性提示数据暂不可用，继续按用户选择执行：{exc}")
+
     say("\n本次准备执行的操作：")
     for item, action in plan:
         operation = "安装后启用" if action == "install_and_enable" else "仅启用"
@@ -1272,31 +1293,49 @@ def offer_obsidian_plugins(vault):
         say("未获明确授权；没有执行安装或启用。")
         return
 
+    try:
+        backup_path = backup_vault_state(vault, [item["id"] for item, _ in plan])
+    except Exception as exc:
+        say(f"安装前备份失败，取消本批次：{exc}")
+        return
+    say(f"安装前备份已创建：{backup_path}")
+
+    def rollback_after_failure(reason):
+        say("本批次操作失败，正在尝试恢复安装前的插件文件和启用清单……")
+        try:
+            restore_vault_state(vault, backup_path)
+            say("已从安装前备份恢复本批次涉及的插件配置。")
+        except Exception as restore_error:
+            say(f"自动恢复未能完成：{restore_error}")
+            say(f"请保留并手动检查备份：{backup_path}")
+        say(reason)
+
     for item, action in plan:
         pid = item["id"]
         say(f'\n正在处理：{item["name"]}')
         if action == "install_and_enable":
             if not run_plugin_cli_action(vault, cli, item, "plugin:install"):
-                say(f'已停止后续批量操作；{item["name"]} 安装未能确认完成。')
+                rollback_after_failure(f'已停止后续批量操作；{item["name"]} 安装未能确认完成。')
                 return
             manifest = plugin_root / pid / "manifest.json"
             if not is_valid_plugin_manifest(manifest, pid):
-                say(f'CLI 返回成功，但 {manifest} 未通过 JSON 对象及插件 ID 校验；不继续启用或处理后续插件。')
+                rollback_after_failure(f'CLI 返回成功，但 {manifest} 未通过 JSON 对象及插件 ID 校验；不继续启用或处理后续插件。')
                 return
             say(f'安装文件已验证：{item["name"]}')
 
         if not run_plugin_cli_action(vault, cli, item, "plugin:enable"):
-            say(f'已停止后续批量操作；{item["name"]} 尚未确认启用。')
+            rollback_after_failure(f'已停止后续批量操作；{item["name"]} 尚未确认启用。')
             return
 
         # Obsidian may return CLI success before community-plugins.json is flushed.
         if not wait_for_plugin_enabled(enabled_path, pid):
             say(f'CLI 返回成功，但 community-plugins.json 在等待后仍未确认 {item["name"]} 已启用。')
-            say("为避免误报，已停止后续操作；请在 Obsidian 中检查插件状态。")
+            rollback_after_failure("为避免误报，已停止后续操作；请重新检查 Obsidian 状态。")
             return
         say(f'安装/启用状态验证通过：{item["name"]}')
 
     say("\n本次所选插件的安装与启用操作均已完成，并通过状态验证。")
+    say(f"本次备份已保留，可用于人工恢复：{backup_path}")
 
 
 # Curated open-source community plugin catalogue.
@@ -1325,7 +1364,18 @@ RECOMMENDED_PLUGINS = [
     {"id":"copilot", "name":"Copilot", "purpose":"在 Obsidian 中接入 OpenCode、Claude Code、Codex 等 AI Agent，并提供 Quick Chat 与 Quick Ask",
      "repo":"logancyang/obsidian-copilot", "risk":"AGPL-3.0；Agent 可读取和修改 Vault 文件，需审查工具权限；Agent 后端仅桌面端，Quick Chat/Commands/Quick Ask 可用于移动端；部分托管功能收费"},
     {"id":"templater-obsidian", "name":"Templater", "purpose":"动态模板，可运行 JavaScript 和系统命令",
-     "repo":"SilentVoid13/Templater", "risk":"高风险：可执行任意 JavaScript 和系统命令；仅建议高级用户使用"}
+     "repo":"SilentVoid13/Templater", "risk":"高风险：可执行任意 JavaScript 和系统命令；仅建议高级用户使用"},
+    {"id":"realclaudian", "name":"Claudian", "purpose":"在 Obsidian 中嵌入 Claude Code、Codex、OpenCode 等本地 AI Agent，支持读取/编辑 Vault、搜索和多步骤命令工作流",
+     "repo":"YishenTu/claudian", "risk":"高风险：Agent 可读写 Vault、执行 Bash/系统命令，并将提示词、附件和工具输出发送给所选模型/服务商；官方声明仅支持桌面端，需要预先安装兼容 Agent CLI"},
+    {"id":"terminal", "name":"Terminal", "purpose":"在 Obsidian 内集成终端、Shell、终端配置档和开发者控制台",
+     "repo":"polyipseity/obsidian-terminal", "risk":"高风险：可启动外部终端和系统进程，执行配置档中指定的命令；终端聚焦时可能拦截 Obsidian 快捷键。上游声明桌面与移动端，但移动端功能明显受限，必须按平台测试"},
+    {"id":"obsidian-languagetool-plugin", "name":"LanguageTool Integration", "purpose":"在编辑器中检查拼写、语法和表达，可检查全文/选中文本或输入时自动检查",
+     "repo":"Clemens-E/obsidian-languagetool-plugin", "risk":"中风险：被检查的全文、选区或变更行会发送到配置的 LanguageTool 服务；可使用公共/付费 API 或自建服务器。Premium 凭据应优先使用 Obsidian SecretStorage"},
+    {"id":"whisper", "name":"Whisper", "purpose":"在 Obsidian 中录音或上传音频，使用 Whisper 兼容 API 转写，并可调用 LLM 清理口语、格式化 Markdown 和提取行动项",
+     "repo":"nikdanilov/whisper-obsidian-plugin", "risk":"中高风险：录音/上传的音频会发送给用户配置的 Whisper 兼容服务，启用 LLM 后处理时转写文本也会发送给对应模型服务；需要麦克风权限和 API 配置"},
+    {"id":"ytranscript", "name":"YTranscript", "purpose":"从 YouTube 提取字幕，在笔记中插入带可点击时间戳的转录文本；移动端支持命令插入，桌面端提供侧边栏搜索",
+     "repo":"lstrzepek/obsidian-yt-transcript", "risk":"MIT；直接向 YouTube 请求字幕轨道，不需要单独 API Key 或账号；插入命令会读取一次剪贴板以预填链接。上游声明支持桌面和移动端，管理器尚未进行五端实机验证"}
+
 ]
 
 OPEN_SOURCE_LICENSES = {
@@ -1337,6 +1387,31 @@ OPEN_SOURCE_LICENSES = {
 def normalize_repo(repo):
     value = re.sub(r"^https?://github.com/", "", str(repo or "").strip()).strip("/")
     return re.sub(r"\.git$", "", value).lower()
+
+
+def offer_20y_capture(vault):
+    """Offer the local 20Y note-intake workflow after the user selects a Vault."""
+    if not ask_yes_no("是否启动 20Y 网页 / YouTube 采集？"):
+        return
+    url = ask("请粘贴网页或 YouTube 链接（留空取消）：").strip()
+    if not url:
+        say("已取消 20Y 采集；没有创建笔记。")
+        return
+    title = ask("笔记标题（可留空，自动使用网站域名）：").strip()
+    script = Path(__file__).resolve().parent / "tools" / "20y_capture.py"
+    command = [sys.executable, str(script), url, "--vault", str(vault)]
+    if title:
+        command.extend(["--title", title])
+    try:
+        result = subprocess.run(command, check=False, timeout=30)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        say(f"20Y 启动失败：{exc}")
+        return
+    if result.returncode:
+        say("20Y 没有创建采集笔记，请检查上面的错误信息。")
+    else:
+        say("20Y 采集笔记入口已创建。网页正文/字幕仍需通过对应上游工具采集。")
+
 
 def main():
     if sys.version_info < (3, 10):
@@ -1427,6 +1502,7 @@ def main():
         # manager has completed its install/enable flow and the Vault state
         # has been re-read from disk.
         configure_quickadd_shortcuts(vault, cli, ask_yes_no, say, ask, obsidian_is_running, lambda: launch_obsidian(app))
+        offer_20y_capture(vault)
     else:
         say("未执行插件安装或启用：当前没有可用的 Obsidian CLI。")
     say("\n检查结束。本工具只执行用户对本次插件清单一次明确授权的操作；未读取笔记正文。")

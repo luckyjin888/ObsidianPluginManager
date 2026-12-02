@@ -41,12 +41,14 @@ def validate_catalog(data: object) -> list[str]:
         return errors
     seen: set[str] = set()
     required = {"id", "name", "upstream_url", "manifest_is_desktop_only", "manifest_checked_at", "platforms", "risk_level", "risk_notes", "license", "catalog_notes"}
+    optional = {"capabilities", "recommended_role", "default_enabled", "overlap_with"}
+    plugin_ids = {item.get("id") for item in plugins if isinstance(item, dict)}
     for index, plugin in enumerate(plugins):
         prefix = f"plugins[{index}]"
         if not isinstance(plugin, dict):
             errors.append(f"{prefix} must be an object")
             continue
-        if set(plugin) != required:
+        if not required.issubset(plugin) or not set(plugin).issubset(required | optional):
             errors.append(f"{prefix} fields do not match the catalogue contract")
         pid = plugin.get("id")
         if not isinstance(pid, str) or not PLUGIN_ID.fullmatch(pid):
@@ -89,6 +91,25 @@ def validate_catalog(data: object) -> list[str]:
             errors.append(f"{prefix}.license must be a string or null")
         if not isinstance(plugin.get("catalog_notes"), str):
             errors.append(f"{prefix}.catalog_notes must be a string")
+        if "capabilities" in plugin and (
+            not isinstance(plugin["capabilities"], list)
+            or any(not isinstance(value, str) or not value.strip() for value in plugin["capabilities"])
+        ):
+            errors.append(f"{prefix}.capabilities must be an array of non-empty strings")
+        if "recommended_role" in plugin and (
+            not isinstance(plugin["recommended_role"], str) or not plugin["recommended_role"].strip()
+        ):
+            errors.append(f"{prefix}.recommended_role must be a non-empty string")
+        if "default_enabled" in plugin and not isinstance(plugin["default_enabled"], bool):
+            errors.append(f"{prefix}.default_enabled must be boolean")
+        if "overlap_with" in plugin:
+            overlaps = plugin["overlap_with"]
+            if not isinstance(overlaps, list) or any(not isinstance(value, str) for value in overlaps):
+                errors.append(f"{prefix}.overlap_with must be an array of plugin IDs")
+            elif any(value not in plugin_ids for value in overlaps):
+                errors.append(f"{prefix}.overlap_with contains an unknown plugin ID")
+            elif pid in overlaps:
+                errors.append(f"{prefix}.overlap_with cannot reference itself")
     return errors
 
 
