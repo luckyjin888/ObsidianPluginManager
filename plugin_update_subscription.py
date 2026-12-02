@@ -40,6 +40,7 @@ PLUGINS = (
     ("Terminal", "polyipseity/obsidian-terminal"),
     ("LanguageTool Integration", "Clemens-E/obsidian-languagetool-plugin"),
     ("Whisper", "nikdanilov/whisper-obsidian-plugin"),
+    ("YTranscript", "lstrzepek/obsidian-yt-transcript"),
 )
 
 
