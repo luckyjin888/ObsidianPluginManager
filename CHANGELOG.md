@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- 将 YTranscript（`ytranscript`）加入推荐插件目录与 GitHub Releases 更新订阅；核验 MIT 许可证、Obsidian 1.7.2+、Desktop/Mobile 声明及其直接向 YouTube 获取字幕、无需 API Key 的隐私边界；五端仍标记为 declared_unverified。
 - 新增 20Y 本地统一采集入口：自动识别网页/YouTube 链接，在指定 Vault 内生成统一 Markdown 采集笔记，检测重复来源并拒绝不安全路径；网页剪藏、字幕提取、语音识别与 AI 整理由成熟上游工具负责，不重复造轮子。
 - 新增插件功能重叠分析与推荐分工元数据；重叠只提示、不阻止同时安装/启用。新增高风险插件的单独选择与知情确认，Terminal 明确提示 Shell/系统进程及当前用户权限风险。
 - 新增批量安装前的插件目录与启用清单备份；失败时尝试回滚，成功后保留备份。新增兼容性分析、备份/恢复及新安装插件回滚测试。
