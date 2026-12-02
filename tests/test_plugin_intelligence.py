@@ -2,7 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from plugin_intelligence import scan_installed_plugins, build_catalog, classify, relation_records, compare_same_category
+from plugin_intelligence import scan_installed_plugins, build_catalog, classify, matching_categories, relation_records, compare_same_category
 
 
 class PluginIntelligenceTests(unittest.TestCase):
@@ -59,6 +59,8 @@ class PluginIntelligenceTests(unittest.TestCase):
 
     def test_classification_and_overlap_are_not_conflicts(self):
         self.assertEqual(classify(["llm-chat", "ai-agent"])[0], "ai-assistant")
+        self.assertIn("capture", matching_categories(["capture", "automation"]))
+        self.assertIn("automation", matching_categories(["capture", "automation"]))
         records = [
             {"id": "a", "name": "A", "capabilities": ["chat"], "overlap_with": ["b"], "recommended_role": "A"},
             {"id": "b", "name": "B", "capabilities": ["chat"], "overlap_with": ["a"], "recommended_role": "B"},
