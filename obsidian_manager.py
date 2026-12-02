@@ -1392,9 +1392,9 @@ def normalize_repo(repo):
 
 def offer_plugin_intelligence(vault):
     """Show a read-only categorized catalogue using reviewed metadata and optional public GitHub stats."""
-    if not ask_yes_no("\\n是否生成当前 Vault 的插件智能档案（只读）？"):
+    if not ask_yes_no("\n是否生成当前 Vault 的插件智能档案（只读）？"):
         return
-    say("\\n正在读取项目已有的 shared/plugin-catalog.json，并扫描当前 Vault 插件状态……")
+    say("\n正在读取项目已有的 shared/plugin-catalog.json，并扫描当前 Vault 插件状态……")
     say("GitHub 指标只在你明确选择本功能后查询；使用公开只读仓库 API，不要求订阅 Token。")
     try:
         report = build_catalog(vault, enrich=True, repo_fetcher=fetch_repo_status)
@@ -1406,10 +1406,10 @@ def offer_plugin_intelligence(vault):
     for item in report["plugins"]:
         grouped.setdefault(item.get("category", "uncategorized"), []).append(item)
     labels = report.get("taxonomy", {})
-    say("\\n【插件分类与当前 Vault 状态】")
+    say("\n【插件分类与当前 Vault 状态】")
     for category, items in grouped.items():
         label = labels.get(category, {}).get("label", category)
-        say(f"\\n{label}（{len(items)}）")
+        say(f"\n{label}（{len(items)}）")
         for item in sorted(items, key=lambda row: row.get("name", row["id"]).casefold()):
             if not item.get("installed"):
                 state = "未安装"
@@ -1432,7 +1432,7 @@ def offer_plugin_intelligence(vault):
             platforms = item.get("platforms", {})
             if platforms:
                 say("    平台：" + "；".join(f"{key}={value.get('status', 'unknown')}" for key, value in platforms.items()))
-    say("\\n【同类产品关系（不是冲突判定）】")
+    say("\n【同类产品关系（不是冲突判定）】")
     relations = report.get("relationships", [])
     if not relations:
         say("当前目录没有记录可展示的产品关系。")
@@ -1440,7 +1440,7 @@ def offer_plugin_intelligence(vault):
         say(f"  - {' / '.join(relation['names'])}：功能部分重叠；共同能力={', '.join(relation['shared_capabilities']) or '未明确'}；冲突={relation['conflict']}（证据状态：{relation['evidence_status']}）")
         say("    建议按各自推荐角色分工；没有复现证据前，不将其标记为技术冲突。")
     quality = report["data_quality"]
-    say("\\n【数据质量】")
+    say("\n【数据质量】")
     say("GitHub 开放 Issue+PR 是 GitHub 仓库接口的合计字段，不能拆分冒充单独 Issue 数或 PR 数。")
     say("下载统计与官方评分目前不采集；未知不等于 0。")
     if quality["errors"]:
