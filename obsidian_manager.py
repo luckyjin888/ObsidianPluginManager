@@ -1439,7 +1439,7 @@ def offer_plugin_intelligence(vault):
     for relation in relations:
         say(f"  - {' / '.join(relation['names'])}：功能部分重叠；共同能力={', '.join(relation['shared_capabilities']) or '未明确'}；冲突={relation['conflict']}（证据状态：{relation['evidence_status']}）")
         say("    建议按各自推荐角色分工；没有复现证据前，不将其标记为技术冲突。")
-    say("\\n【同一分类的逐项差异】")
+    say("\n【同一分类的逐项差异】")
     comparisons = report.get("category_comparisons", [])
     if not comparisons:
         say("当前目录没有足够的同类插件可供比较。")
