@@ -10,6 +10,7 @@ from pathlib import Path
 from quickadd_shortcuts import configure_quickadd_shortcuts
 from plugin_compatibility import analyze_plugin_compatibility, format_overlap_notices
 from plugin_install_transaction import backup_vault_state, restore_vault_state
+from plugin_intelligence import build_catalog
 from datetime import datetime, timezone
 
 VERSION = "0.6.7"
@@ -1389,6 +1390,65 @@ def normalize_repo(repo):
     return re.sub(r"\.git$", "", value).lower()
 
 
+def offer_plugin_intelligence(vault):
+    """Show a read-only categorized catalogue using reviewed metadata and optional public GitHub stats."""
+    if not ask_yes_no("\\n是否生成当前 Vault 的插件智能档案（只读）？"):
+        return
+    say("\\n正在读取项目已有的 shared/plugin-catalog.json，并扫描当前 Vault 插件状态……")
+    say("GitHub 指标只在你明确选择本功能后查询；使用公开只读仓库 API，不要求订阅 Token。")
+    try:
+        report = build_catalog(vault, enrich=True, repo_fetcher=fetch_repo_status)
+    except Exception as exc:
+        say(f"插件智能档案生成失败：{exc}")
+        return
+
+    grouped = {}
+    for item in report["plugins"]:
+        grouped.setdefault(item.get("category", "uncategorized"), []).append(item)
+    labels = report.get("taxonomy", {})
+    say("\\n【插件分类与当前 Vault 状态】")
+    for category, items in grouped.items():
+        label = labels.get(category, {}).get("label", category)
+        say(f"\\n{label}（{len(items)}）")
+        for item in sorted(items, key=lambda row: row.get("name", row["id"]).casefold()):
+            if not item.get("installed"):
+                state = "未安装"
+            elif item.get("enabled") is None:
+                state = "已安装 / 启用状态未知"
+            else:
+                state = "已安装且已启用" if item["enabled"] else "已安装、未启用"
+            gh = item.get("github") or {}
+            metrics = []
+            for key, title in (("stars", "Stars"), ("forks", "Forks"), ("open_issues_and_prs", "开放 Issue+PR")):
+                if isinstance(gh.get(key), int):
+                    metrics.append(f"{title} {gh[key]}")
+            if gh.get("pushed_at"):
+                metrics.append(f"最近推送 {gh['pushed_at'][:10]}")
+            if gh.get("license_spdx"):
+                metrics.append(f"许可证 {gh['license_spdx']}")
+            say(f"  - {item.get('name', item['id'])} [{item['id']}]：{state}；子类={item.get('subcategory', '未知')}")
+            say(f"    建议分工：{item.get('recommended_role') or '待补充'}；风险：{item.get('risk_level') or '未知'}")
+            say("    GitHub：" + ("；".join(metrics) if metrics else "数据未知/未采集"))
+            platforms = item.get("platforms", {})
+            if platforms:
+                say("    平台：" + "；".join(f"{key}={value.get('status', 'unknown')}" for key, value in platforms.items()))
+    say("\\n【同类产品关系（不是冲突判定）】")
+    relations = report.get("relationships", [])
+    if not relations:
+        say("当前目录没有记录可展示的产品关系。")
+    for relation in relations:
+        say(f"  - {' / '.join(relation['names'])}：功能部分重叠；共同能力={', '.join(relation['shared_capabilities']) or '未明确'}；冲突={relation['conflict']}（证据状态：{relation['evidence_status']}）")
+        say("    建议按各自推荐角色分工；没有复现证据前，不将其标记为技术冲突。")
+    quality = report["data_quality"]
+    say("\\n【数据质量】")
+    say("GitHub 开放 Issue+PR 是 GitHub 仓库接口的合计字段，不能拆分冒充单独 Issue 数或 PR 数。")
+    say("下载统计与官方评分目前不采集；未知不等于 0。")
+    if quality["errors"]:
+        for error in quality["errors"]:
+            say("  - 数据源错误：" + error)
+    say("本报告只读，不安装、启用、更新、禁用或卸载插件，也不读取笔记正文。")
+
+
 def offer_20y_capture(vault):
     """Offer the local 20Y note-intake workflow after the user selects a Vault."""
     if not ask_yes_no("是否启动 20Y 网页 / YouTube 采集？"):
@@ -1496,6 +1556,7 @@ def main():
         say("检查结束。本工具未读取笔记正文。")
         return 0
     audit_plugins(vault)
+    offer_plugin_intelligence(vault)
     if cli:
         offer_obsidian_plugins(vault)
         # QuickAdd choices and hotkeys are configured only after the plugin
