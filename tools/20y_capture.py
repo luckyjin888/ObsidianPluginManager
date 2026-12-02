@@ -38,7 +38,7 @@ def safe_slug(value: str, max_length: int = 72) -> str:
 
 
 def clean_single_line(value: str) -> str:
-    return re.sub(r"\\s+", " ", value).strip()
+    return re.sub(r"\s+", " ", value).strip()
 
 
 def quote_yaml(value: str) -> str:
