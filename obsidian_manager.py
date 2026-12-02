@@ -1397,7 +1397,7 @@ def offer_plugin_intelligence(vault):
     say("\n正在读取项目已有的 shared/plugin-catalog.json，并扫描当前 Vault 插件状态……")
     say("GitHub 指标只在你明确选择本功能后查询；使用公开只读仓库 API，不要求订阅 Token。")
     try:
-        report = build_catalog(vault, enrich=True, repo_fetcher=fetch_repo_status)
+        report = build_catalog(vault, enrich=True, repo_fetcher=fetch_repo_status, registry_loader=fetch_registry)
     except Exception as exc:
         say(f"插件智能档案生成失败：{exc}")
         return
