@@ -36,7 +36,7 @@ class TwentyYCaptureTests(unittest.TestCase):
         self.assertIn("capture_type: youtube", content)
         self.assertIn("YTranscript / YouTube Transcript Fetcher", content)
         self.assertIn("重要论据", content)
-        self.assertTrue(path.is_relative_to(self.vault))
+        self.assertTrue(path.is_relative_to(self.vault.resolve()))
 
     def test_creates_web_note_and_detects_duplicate(self):
         url = "https://example.com/article"
