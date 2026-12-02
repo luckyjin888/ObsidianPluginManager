@@ -23,7 +23,7 @@
 - 输出发现的线索与无法确认项；不把“没有命中规则”说成“安全”。
 - CLI 未注册时，可尝试创建当前用户级命令入口；执行前展示双版本说明并要求输入完整的 `YES`。
 - 程序先启动或聚焦 Obsidian，等待应用就绪后再执行无修改的 `obsidian help` 检查；如果 CLI 未启用，立即显示中文设置示意图并安全停止。
-- 将 Obsidian Git 与 17 个推荐社区插件纳入同一张 17 项管理清单。
+- 将 Obsidian Git 与 17 个推荐社区插件纳入同一张 18 项管理清单。
 - 新增优质开源插件推荐库：QuickAdd、Tasks、Excalidraw、Linter、Advanced Tables、Templater、Codeblock Customizer、CM Code Editor、PDF++、Advanced Audio Recorder、Large Language Models、Copilot、Claudian、Terminal、LanguageTool Integration、Whisper、YTranscript；可按 ID 多选或选择全部。
 - 安装前实时核对 Obsidian 官方社区目录、GitHub 源码仓库、SPDX 开源许可证和仓库归档状态；未通过核验的插件跳过。
 - 安装与启用合并为一次批次授权：未安装的插件安装后启用，已安装但未启用的只启用，已启用的自动跳过。
@@ -38,7 +38,7 @@
 python3 plugin_update_subscription.py
 ```
 
-首次运行会为十四个插件建立本地版本基线，不把当前版本误报为新更新。之后再次运行时，只报告新发布的 Release；服务器返回 HTTP 304 时复用缓存。缓存保存在当前用户的系统缓存目录，不写入 Vault 或仓库。
+首次运行会为十五个插件建立本地版本基线，不把当前版本误报为新更新。之后再次运行时，只报告新发布的 Release；服务器返回 HTTP 304 时复用缓存。缓存保存在当前用户的系统缓存目录，不写入 Vault 或仓库。
 
 可选认证：如果公开 API 配额不足，可在启动订阅检查器的本机终端会话中设置 `GITHUB_TOKEN`、`GH_TOKEN` 或 `GITHUB_PAT`。建议使用仅对所需仓库授予 **Contents: Read-only** 的 Fine-grained token。Token 只用于本订阅模块访问 GitHub Releases API，不用于安装器、来源/许可证核验或写入接口；不会写入 Vault、仓库、缓存、日志或插件配置。不要把 Token 粘贴到项目配置文件或提交到 Git。
 
