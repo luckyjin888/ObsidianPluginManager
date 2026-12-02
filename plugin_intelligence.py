@@ -167,6 +167,7 @@ def build_catalog(
     enrich: bool = True,
     catalog_path: Path | None = None,
     repo_fetcher: Callable[[str], dict[str, Any] | None] | None = None,
+    registry_loader: Callable[[], Any] | None = None,
 ) -> dict[str, Any]:
     base = catalog_path or Path(__file__).resolve().parent / "shared" / "plugin-catalog.json"
     reviewed = load_reviewed_catalog(base)
@@ -194,11 +195,14 @@ def build_catalog(
     registry_count = None
     if enrich:
         try:
-            registry = request_json(REGISTRY_URL)
-            if not isinstance(registry, list):
-                raise ValueError("官方目录根节点不是数组")
-            registry_count = len(registry)
-            upstream = {x.get("id"): x for x in registry if isinstance(x, dict) and isinstance(x.get("id"), str)}
+            registry = registry_loader() if registry_loader else request_json(REGISTRY_URL)
+            if isinstance(registry, dict):
+                upstream = registry
+            elif isinstance(registry, list):
+                upstream = {x.get("id"): x for x in registry if isinstance(x, dict) and isinstance(x.get("id"), str)}
+            else:
+                raise ValueError("官方目录根节点既不是数组也不是 ID 映射")
+            registry_count = len(upstream)
             for item in records:
                 entry = upstream.get(item["id"])
                 if entry:
