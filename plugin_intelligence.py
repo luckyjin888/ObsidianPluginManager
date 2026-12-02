@@ -81,14 +81,19 @@ def load_reviewed_catalog(catalog_path: Path) -> list[dict[str, Any]]:
     return [item for item in data["plugins"] if isinstance(item, dict) and isinstance(item.get("id"), str)]
 
 
+def matching_categories(capabilities: list[str]) -> list[str]:
+    tags = set(capabilities)
+    return [category for category, item in TAXONOMY.items() if tags & item["keywords"]]
+
+
 def classify(capabilities: list[str]) -> tuple[str, str]:
     tags = set(capabilities)
-    for category, item in TAXONOMY.items():
-        matched = tags & item["keywords"]
-        if matched:
-            subcategory = sorted(matched)[0]
-            return category, subcategory
-    return "uncategorized", "unclassified"
+    categories = matching_categories(capabilities)
+    if not categories:
+        return "uncategorized", "unclassified"
+    category = categories[0]
+    matched = tags & TAXONOMY[category]["keywords"]
+    return category, sorted(matched)[0]
 
 
 def relation_records(plugins: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -120,9 +125,10 @@ def compare_same_category(plugins: list[dict[str, Any]]) -> list[dict[str, Any]]
 
     groups: dict[str, list[dict[str, Any]]] = {}
     for item in plugins:
-        category = item.get("category", "uncategorized")
-        if category != "uncategorized":
-            groups.setdefault(category, []).append(item)
+        categories = item.get("categories") or [item.get("category", "uncategorized")]
+        for category in categories:
+            if category != "uncategorized":
+                groups.setdefault(category, []).append(item)
 
     comparisons = []
     for category, members in sorted(groups.items()):
@@ -178,6 +184,7 @@ def build_catalog(
         item = dict(source)
         category, subcategory = classify(item.get("capabilities", []))
         item["category"] = category
+        item["categories"] = matching_categories(item.get("capabilities", []))
         item["subcategory"] = subcategory
         item["installed"] = item["id"] in local_by_id
         item["enabled"] = local_by_id.get(item["id"], {}).get("enabled") if item["id"] in local_by_id else False
