@@ -288,3 +288,15 @@ python3 obsidian_skills_manager.py --agent codex-cli --action install
 Codex 添加 marketplace 后，还需在 Codex / ChatGPT 桌面端插件目录中选择并安装 Obsidian；管理器不会把添加 marketplace 误报为安装完成。Claude Code 支持官方 CLI 安装与更新命令。其他兼容 Agent 可通过官方说明使用 `npx skills add`。完整支持列表、隐私边界、移动端限制和验收清单见 [官方 Obsidian Agent Skills 集成说明](docs/ai-skills/README.md)。
 
 管理器自身不会读取 Vault、笔记或 API Key，也不修改 `.obsidian/plugins`。但它启动的 Claude/Codex/npx 等外部子进程默认继承当前终端环境变量（可能包含 API Key/Token）、工作目录和当前用户权限，并可能访问该用户有权访问的文件及网络；固定参数和不使用 shell 不等于沙箱。执行前应使用不含敏感凭据的独立终端，并限制 Agent 的工作目录和工具权限。
+
+
+## 20Y 网页与 YouTube 统一采集入口
+
+20Y 提供本地 Markdown 采集笔记入口：
+
+```bash
+python3 tools/20y_capture.py "https://example.com/article" --vault "/path/to/Company-Hub" --title "文章标题"
+python3 tools/20y_capture.py "https://youtu.be/VIDEO_ID" --vault "/path/to/Company-Hub"
+```
+
+默认保存到 Vault 的 `资料收藏/20Y/`，自动识别网页/YouTube，拒绝重复来源和不安全路径。网页正文由官方 [Obsidian Web Clipper](https://obsidian.md/help/web-clipper) 剪藏；YouTube 字幕由 YTranscript / YouTube Transcript Fetcher 提取；无可用字幕时再使用 Whisper。管理器不重写这些引擎，不抓取网络内容、不上传笔记、不调用云端 AI。完整流程、模板结构和隐私边界见 [20Y 工作流说明](docs/web-clipper/README.md)。
