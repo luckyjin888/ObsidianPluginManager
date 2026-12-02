@@ -1,6 +1,6 @@
 # Plugin Intelligence（插件智能档案）
 
-本模块提供只读插件情报目录：本地安装/启用状态、官方目录元数据、可用时的下载统计、分类与同类产品关系。不会安装、启用、更新、禁用或修改插件。
+该模块复用项目已有的 `shared/plugin-catalog.json`，不另建一套重复的插件清单。它提供当前 Vault 安装/启用状态、官方目录匹配、分类、功能重叠关系，以及 GitHub 仓库公开指标。
 
 ## 使用
 
@@ -9,33 +9,22 @@ python3 plugin_intelligence.py "/path/to/YourVault" --output plugin-intelligence
 python3 plugin_intelligence.py "/path/to/YourVault" --offline
 ```
 
-## 来源与字段
+## 字段和来源
 
-- 本地状态：只读取 `.obsidian/plugins/*/manifest.json` 与 `.obsidian/community-plugins.json`。
-- 官方资料：Obsidian 官方 `community-plugins.json`。
-- 下载统计：尝试官方 `community-plugin-stats.json`；不可用时保留错误，不把缺失写成 0。
-- GitHub Stars/Forks/Issues/PR/提交活跃度：本版本未采集，不估算；后续应复用现有只读 GitHub Token 与缓存机制。
-- 官方 Health/Review Scorecard：仅在获得可验证官方数据时展示，不伪造官方评分。
+- 本地状态：只读取 `.obsidian/plugins/*/manifest.json` 与 `.obsidian/community-plugins.json`。启用文件缺失或格式异常时，启用状态为 `null/unknown`，不猜测为禁用。
+- 插件描述、能力、平台声明、风险、推荐角色：复用 `shared/plugin-catalog.json`。
+- 官方目录：Obsidian 官方 `community-plugins.json`，只用于核对目录元数据，不等于官方安全认证。
+- GitHub：使用已有管理器的只读 GitHub 仓库查询能力，采集 Stars、Forks、最近推送时间、归档状态、许可证；GitHub 的 `open_issues_count` 同时包含 Issue 与 PR，字段明确命名为合计，不冒充单独 Issue/PR 数。
+- 下载统计和官方评分：暂不采集。官方下载统计 schema 尚未验证；Obsidian 官方也没有可在此模块中确认的统一评分字段。缺失值保持 unknown，不填 0。
 
-## 分类与产品关系
+## 分类和关系
 
-每个插件有一个主要分类、子分类和多个功能标签。产品关系区分 `direct-alternative`、`partial-overlap`、`complement`、`runtime-conflict`、`config-conflict`、`unknown`。种子关系仅为待核验线索，不代表已验证冲突；界面应展示依据、来源和验证日期。
+分类由已审查目录中的 capabilities 映射得出。关系复用 `overlap_with`，展示为“功能部分重叠 / 待核验”，并明确 `conflict=not-established`。不能将同类、重叠或替代关系直接当成运行时冲突。真实运行时冲突和配置冲突必须有复现步骤、版本范围和证据后才能标记。
 
-## UI 建议
+## 安全与限额
 
-1. 基本信息：名称、ID、作者、版本、描述、官方链接。
-2. 社区数据：下载量、Stars/Forks/Issues/PR、趋势；每项显示来源与采集时间。
-3. 分类与同类产品：主分类、子分类、标签、替代/重叠/互补关系。
-4. 差异比较：核心任务、独有功能、批量能力、模型、隐私、平台、维护、成本。
-5. 安全与兼容：官方审核与管理器静态审查分开展示；平台状态区分 verified / declared_unverified / unknown / unsupported。
-6. 本地状态：当前 Vault 是否安装/启用、版本、目录、扫描时间。
-
-## 安全约束
-
-- 未安装不等于不兼容；未知不等于不支持。
-- 下载次数不等于独立用户数；Stars 不等于 Obsidian 用户评分；开放 Issues 不等于 Bug 数。
-- 插件免费不代表模型/API 免费。
-- 功能相似不等于冲突。
-- 网络失败、缺失统计、权限不足均显示 unknown/error，不得填 0。
-- 安装、启用、更新、卸载仍走原有用户确认和事务流程。
-- 不保存 API Key、浏览器 Cookie 或笔记正文。
+- 全流程只读，不安装、启用、更新、禁用或卸载插件。
+- 不读取笔记正文，不读取或保存 API Key/Cookie。
+- GitHub 查询是公开仓库元数据请求；默认复用现有只读查询层，不要求 Token，不把订阅 Token 自动挪作其他用途。
+- 未安装不等于不兼容；manifest 声明不等于真实设备测试。
+- 每个缺失值和请求错误都保留为 unknown/error。
