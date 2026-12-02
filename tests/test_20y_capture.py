@@ -55,11 +55,11 @@ class TwentyYCaptureTests(unittest.TestCase):
 
     def test_rejects_control_characters_and_normalizes_title(self):
         with self.assertRaises(ValueError):
-            CAPTURE.classify_url("https://example.com/\\nInjected: yes")
-        path = CAPTURE.create_capture(self.vault, "https://example.com/a", "Title\\nInjected: yes", now=self.now)
+            CAPTURE.classify_url("https://example.com/" + chr(10) + "Injected: yes")
+        path = CAPTURE.create_capture(self.vault, "https://example.com/a", "Title" + chr(10) + "Injected: yes", now=self.now)
         content = path.read_text(encoding="utf-8")
         self.assertIn("# Title Injected: yes", content)
-        self.assertNotIn("\\ntitle: ", content.split("---", 2)[1])
+        self.assertNotIn(chr(10) + "Injected:", content.split("---", 2)[1])
 
     def test_slug_is_filesystem_safe(self):
         self.assertNotIn("/", CAPTURE.safe_slug("../bad:name?"))
