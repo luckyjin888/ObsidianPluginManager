@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- 新增 20Y 本地统一采集入口：自动识别网页/YouTube 链接，在指定 Vault 内生成统一 Markdown 采集笔记，检测重复来源并拒绝不安全路径；网页剪藏、字幕提取、语音识别与 AI 整理由成熟上游工具负责，不重复造轮子。
 - 新增插件功能重叠分析与推荐分工元数据；重叠只提示、不阻止同时安装/启用。新增高风险插件的单独选择与知情确认，Terminal 明确提示 Shell/系统进程及当前用户权限风险。
 - 新增批量安装前的插件目录与启用清单备份；失败时尝试回滚，成功后保留备份。新增兼容性分析、备份/恢复及新安装插件回滚测试。
 - 将 Claudian（`realclaudian`）、Terminal（`terminal`）、LanguageTool Integration（`obsidian-languagetool-plugin`）和 Whisper（`whisper`）加入桌面安装清单、跨设备共享兼容性目录与 GitHub Releases 更新订阅；记录上游仓库、许可证、最低 Obsidian 版本、平台声明和隐私/执行风险。Claudian 的移动平台标记为 incompatible，其余平台仍为 declared_unverified，未将上游声明冒充真机验证。
