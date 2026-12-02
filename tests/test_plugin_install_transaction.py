@@ -39,6 +39,23 @@ class PluginInstallTransactionTests(unittest.TestCase):
             self.assertFalse(created.exists())
             self.assertFalse(enabled.exists())
 
+    def test_restore_rejects_symlinked_obsidian_directory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            vault = root / "Vault"
+            (vault / ".obsidian" / "plugins").mkdir(parents=True)
+            backup = backup_vault_state(vault, ["terminal"])
+            outside = root / "outside"
+            outside.mkdir()
+            (vault / ".obsidian").rename(vault / ".obsidian-original")
+            try:
+                (vault / ".obsidian").symlink_to(outside, target_is_directory=True)
+            except OSError:
+                self.skipTest("当前 CI runner 不允许创建符号链接")
+            with self.assertRaises(ValueError):
+                restore_vault_state(vault, backup)
+            self.assertFalse((outside / "community-plugins.json").exists())
+
     def test_backup_rejects_symlinked_plugin_directory(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
