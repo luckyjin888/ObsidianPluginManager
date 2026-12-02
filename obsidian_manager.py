@@ -1439,6 +1439,19 @@ def offer_plugin_intelligence(vault):
     for relation in relations:
         say(f"  - {' / '.join(relation['names'])}：功能部分重叠；共同能力={', '.join(relation['shared_capabilities']) or '未明确'}；冲突={relation['conflict']}（证据状态：{relation['evidence_status']}）")
         say("    建议按各自推荐角色分工；没有复现证据前，不将其标记为技术冲突。")
+    say("\\n【同一分类的逐项差异】")
+    comparisons = report.get("category_comparisons", [])
+    if not comparisons:
+        say("当前目录没有足够的同类插件可供比较。")
+    for comparison in comparisons:
+        names = " / ".join(comparison["names"])
+        say(f"  - {comparison['category']}：{names}")
+        say("    共同能力：" + ("、".join(comparison["shared_capabilities"]) or "无明确共同能力"))
+        for plugin_id, capabilities in comparison["unique_capabilities"].items():
+            say(f"    {plugin_id} 独有能力：" + ("、".join(capabilities) or "未记录"))
+        say("    分工：" + "；".join(f"{key}={value or '待补充'}" for key, value in comparison["recommended_roles"].items()))
+        say("    风险：" + "；".join(f"{key}={value}" for key, value in comparison["risk_levels"].items()))
+        say("    冲突结论：未建立冲突证据；同类只代表功能领域接近。")
     quality = report["data_quality"]
     say("\n【数据质量】")
     say("GitHub 开放 Issue+PR 是 GitHub 仓库接口的合计字段，不能拆分冒充单独 Issue 数或 PR 数。")
