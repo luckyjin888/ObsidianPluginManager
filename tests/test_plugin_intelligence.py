@@ -2,7 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from plugin_intelligence import scan_installed_plugins, build_catalog, classify, relation_records
+from plugin_intelligence import scan_installed_plugins, build_catalog, classify, relation_records, compare_same_category
 
 
 class PluginIntelligenceTests(unittest.TestCase):
@@ -45,6 +45,17 @@ class PluginIntelligenceTests(unittest.TestCase):
             self.assertTrue(report["data_quality"]["unknown_is_not_zero"])
             self.assertTrue(any(x["id"] == "copilot" for x in report["plugins"]))
             self.assertFalse(next(x for x in report["plugins"] if x["id"] == "copilot")["installed"])
+
+    def test_same_category_comparison_shows_unique_capabilities(self):
+        rows = [
+            {"id": "quickadd", "name": "QuickAdd", "category": "automation", "capabilities": ["capture", "automation"], "recommended_role": "Capture"},
+            {"id": "templater", "name": "Templater", "category": "automation", "capabilities": ["templates", "automation"], "recommended_role": "Templates"},
+        ]
+        comparison = compare_same_category(rows)[0]
+        self.assertEqual(comparison["shared_capabilities"], ["automation"])
+        self.assertEqual(comparison["unique_capabilities"]["quickadd"], ["capture"])
+        self.assertEqual(comparison["unique_capabilities"]["templater"], ["templates"])
+        self.assertEqual(comparison["conflict"], "not-established")
 
     def test_classification_and_overlap_are_not_conflicts(self):
         self.assertEqual(classify(["llm-chat", "ai-agent"])[0], "ai-assistant")
