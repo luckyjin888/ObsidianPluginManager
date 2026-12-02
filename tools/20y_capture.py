@@ -19,6 +19,8 @@ DEFAULT_FOLDER = "资料收藏/20Y"
 
 
 def classify_url(url: str, requested: str = "auto") -> str:
+    if any(ord(char) < 32 or ord(char) == 127 for char in url):
+        raise ValueError("链接不能包含换行符或控制字符。")
     parsed = urlparse(url.strip())
     if parsed.scheme not in {"http", "https"} or not parsed.netloc:
         raise ValueError("请输入完整的 http:// 或 https:// 链接。")
@@ -35,8 +37,13 @@ def safe_slug(value: str, max_length: int = 72) -> str:
     return (value[:max_length].rstrip("-. ") or "未命名采集")
 
 
+def clean_single_line(value: str) -> str:
+    return re.sub(r"\\s+", " ", value).strip()
+
+
 def quote_yaml(value: str) -> str:
-    return '"' + value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ") + '"'
+    value = clean_single_line(value)
+    return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
 def render_note(url: str, kind: str, title: str, captured_at: str) -> str:
@@ -127,7 +134,7 @@ def create_capture(vault: Path, url: str, title: str = "", kind: str = "auto",
         raise FileExistsError(f"该链接已经采集过：{duplicate}")
     timestamp = now or datetime.now().astimezone()
     captured_at = timestamp.isoformat(timespec="seconds")
-    label = title.strip() or (urlparse(normalized_url).hostname or "网页资料")
+    label = clean_single_line(title) or (urlparse(normalized_url).hostname or "网页资料")
     filename = f"{timestamp.strftime('%Y%m%d-%H%M%S')}-{safe_slug(label)}.md"
     destination = folder / filename
     if destination.exists():
