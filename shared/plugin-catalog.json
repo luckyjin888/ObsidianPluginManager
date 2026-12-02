@@ -758,6 +758,50 @@
       "overlap_with": [
         "advanced-audio-recorder"
       ]
+    },
+    {
+      "id": "ytranscript",
+      "name": "YTranscript",
+      "upstream_url": "https://github.com/lstrzepek/obsidian-yt-transcript",
+      "manifest_is_desktop_only": false,
+      "manifest_checked_at": "2026-12-02",
+      "platforms": {
+        "windows": {
+          "status": "declared_unverified",
+          "evidence": "Official Obsidian community listing declares Desktop and Mobile; no device-specific test is recorded by this manager."
+        },
+        "macos": {
+          "status": "declared_unverified",
+          "evidence": "Official Obsidian community listing declares Desktop and Mobile; no device-specific test is recorded by this manager."
+        },
+        "ios": {
+          "status": "declared_unverified",
+          "evidence": "Official Obsidian community listing declares Desktop and Mobile; no device-specific test is recorded by this manager."
+        },
+        "ipados": {
+          "status": "declared_unverified",
+          "evidence": "Official Obsidian community listing declares Desktop and Mobile; no device-specific test is recorded by this manager."
+        },
+        "android": {
+          "status": "declared_unverified",
+          "evidence": "Official Obsidian community listing declares Desktop and Mobile; no device-specific test is recorded by this manager."
+        }
+      },
+      "risk_level": "low",
+      "risk_notes": [
+        "Fetches the selected YouTube video's caption track directly from YouTube using the video ID and configured language/country; the plugin documentation says no other servers are contacted.",
+        "Reads the clipboard once when the mobile-friendly insert command is invoked to prefill a copied YouTube URL; does not require a separate API key or account."
+      ],
+      "license": "MIT",
+      "catalog_notes": "Official Obsidian community listing and upstream manifest checked 2026-12-02: plugin ID ytranscript, version 1.5.0, minimum Obsidian 1.7.2+, Desktop and Mobile, MIT. Provides timestamped transcript insertion (mobile-friendly) and a searchable desktop side panel. Platform claims remain declared_unverified pending device tests.",
+      "capabilities": [
+        "youtube-caption-fetch",
+        "timestamped-transcript",
+        "transcript-search"
+      ],
+      "recommended_role": "YouTube 字幕与时间戳主入口",
+      "default_enabled": true,
+      "overlap_with": []
     }
   ]
 }
