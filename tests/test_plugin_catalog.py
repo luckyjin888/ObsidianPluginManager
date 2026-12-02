@@ -67,6 +67,16 @@ class PluginCatalogTests(unittest.TestCase):
             installer_plugin = next(p for p in RECOMMENDED_PLUGINS if p["id"] == plugin_id)
             self.assertEqual(installer_plugin["repo"], upstream_url.removeprefix("https://github.com/"))
 
+
+    def test_ytranscript_is_catalogued_and_available_to_installer(self):
+        plugin = next(p for p in self.catalog["plugins"] if p["id"] == "ytranscript")
+        self.assertEqual(plugin["upstream_url"], "https://github.com/lstrzepek/obsidian-yt-transcript")
+        self.assertEqual(plugin["license"], "MIT")
+        self.assertFalse(plugin["manifest_is_desktop_only"])
+        self.assertTrue(all(record["status"] == "declared_unverified" for record in plugin["platforms"].values()))
+        installer_plugin = next(p for p in RECOMMENDED_PLUGINS if p["id"] == "ytranscript")
+        self.assertEqual(installer_plugin["repo"], "lstrzepek/obsidian-yt-transcript")
+
     def test_claudian_is_not_declared_mobile_compatible(self):
         plugin = next(p for p in self.catalog["plugins"] if p["id"] == "realclaudian")
         for platform in ("ios", "ipados", "android"):
