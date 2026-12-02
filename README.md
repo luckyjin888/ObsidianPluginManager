@@ -18,7 +18,7 @@ python3 plugin_intelligence.py "/path/to/YourVault" --output plugin-intelligence
 python3 plugin_intelligence.py "/path/to/YourVault" --offline
 ```
 
-此模块不会安装、启用、更新、禁用或卸载插件。缺失的下载统计、GitHub Stars、官方评分等保持未知，不会伪造为 0；本版本尚未实现 GitHub Stars/Forks/Issues/PR 的 API enrichment，也尚未接入现有主菜单 UI。分类与替代关系是待核验线索，不代表已经验证冲突。详细字段、来源、关系类型和安全约束见 [Plugin Intelligence 说明](docs/PLUGIN_INTELLIGENCE.md)。
+此模块复用现有 `shared/plugin-catalog.json`，可在管理器主流程中选择生成只读档案：显示分类、当前 Vault 安装/启用状态、平台声明、风险与推荐分工，并按需查询 GitHub Stars/Forks/最近推送/许可证及开放 Issue+PR 合计。开放 Issue+PR 不会冒充独立 Issue 或 PR 数；下载统计与官方评分在数据源未验证前保持未知。功能重叠不是技术冲突，关系会标注证据状态。详细字段、来源和安全约束见 [Plugin Intelligence 说明](docs/PLUGIN_INTELLIGENCE.md)。
 
 ## 功能
 
