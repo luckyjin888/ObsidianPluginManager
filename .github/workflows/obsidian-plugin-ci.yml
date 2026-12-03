@@ -54,6 +54,8 @@ jobs:
       - name: Build plugin
         working-directory: mobile-plugin
         run: npm run build
+      - name: Build root Community Directory bundle
+        run: npm run build
       - name: Package test ZIP
         working-directory: mobile-plugin
         run: npm run package
