@@ -11,7 +11,7 @@
 
 ## Plugin Intelligence（新增：只读插件智能档案）
 
-新增独立的只读插件情报目录，可扫描指定 Vault 的插件安装/启用状态，并尝试补充 Obsidian 官方目录资料和官方下载统计；同时提供分类体系与同类产品关系线索。
+新增独立的只读插件情报目录，可扫描指定 Vault 的插件安装/启用状态，并尝试补充 Obsidian 官方目录资料；同时提供分类体系与同类产品关系线索。
 
 ```bash
 python3 plugin_intelligence.py "/path/to/YourVault" --output plugin-intelligence.json
