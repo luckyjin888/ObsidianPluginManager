@@ -1,9 +1,9 @@
-# Vault Extension Manager
+# V500
 
-Vault Extension Manager is the Obsidian Community Plugin distribution of the ObsidianPluginManager product. This repository is the single product source of truth; the TypeScript runtime adapter lives in `mobile-plugin/`.
+V500 is the Obsidian Community Plugin runtime form of the V500 product. This repository is the single product source of truth; this TypeScript adapter lives in mobile-plugin/.
 
 - Plugin ID: `cross-platform-manager`
-- Display name: `Vault Extension Manager`
+- Display name: `V500`
 - Current development version: `0.1.0`
 - License: GPL-3.0-only
 
