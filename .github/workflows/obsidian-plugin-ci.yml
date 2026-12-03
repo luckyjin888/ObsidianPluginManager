@@ -5,6 +5,8 @@ on:
     branches: [main, "feature/**"]
     paths:
       - "mobile-plugin/**"
+      - "package.json"
+      - "tools/copy_obsidian_bundle.mjs"
       - "shared/plugin-catalog.json"
       - "tools/check_mobile_runtime.py"
       - "tools/validate_mobile_manifest.py"
