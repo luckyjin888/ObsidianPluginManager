@@ -46,5 +46,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" main.js manifest.json styles.css \
-            --title "Obsidian Manager $GITHUB_REF_NAME" \
+            --title "Vault Extension Manager $GITHUB_REF_NAME" \
             --generate-notes
