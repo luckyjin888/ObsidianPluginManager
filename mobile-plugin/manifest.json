@@ -3,7 +3,7 @@
   "name": "Vault Extension Manager",
   "version": "0.1.0",
   "minAppVersion": "1.13.2",
-  "description": "Discover, compare, and install community plugins with compatibility checks and verified backups.",
+  "description": "Discover and install community plugins with platform compatibility checks and verified backups.",
   "author": "luckyjin888",
   "isDesktopOnly": false
 }
