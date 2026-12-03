@@ -6,8 +6,8 @@ Use a **new, disposable test Vault** on each device. Do not test installation, p
 
 Use the successful GitHub Actions artifact attached to PR #25:
 
-- Obsidian Plugin CI run: https://github.com/luckyjin888/V500/actions/runs/47093531983
-- Cross-platform Tests run: https://github.com/luckyjin888/V500/actions/runs/47093531861
+- Obsidian Plugin CI run: https://github.com/luckyjin888/V500/actions/runs/47097133673
+- Cross-platform Tests run: https://github.com/luckyjin888/V500/actions/runs/47097133807
 
 These are temporary test artifacts, not a public release. Confirm the ZIP contains a flat plugin folder with `main.js`, `manifest.json`, and `styles.css` (if present). The plugin folder name must be `cross-platform-manager`.
 
