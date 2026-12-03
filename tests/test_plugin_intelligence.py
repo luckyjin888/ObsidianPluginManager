@@ -57,10 +57,22 @@ class PluginIntelligenceTests(unittest.TestCase):
         self.assertEqual(comparison["unique_capabilities"]["templater"], ["templates"])
         self.assertEqual(comparison["conflict"], "not-established")
 
+    def test_every_reviewed_catalog_capability_has_a_category(self):
+        from plugin_intelligence import load_reviewed_catalog
+        from pathlib import Path
+        catalog = load_reviewed_catalog(Path(__file__).resolve().parents[1] / "shared" / "plugin-catalog.json")
+        for plugin in catalog:
+            for capability in plugin.get("capabilities", []):
+                with self.subTest(plugin=plugin["id"], capability=capability):
+                    self.assertTrue(matching_categories([capability]), f"Unmapped capability: {capability}")
+
     def test_classification_and_overlap_are_not_conflicts(self):
         self.assertEqual(classify(["llm-chat", "ai-agent"])[0], "ai-assistant")
         self.assertIn("capture", matching_categories(["capture", "automation"]))
         self.assertIn("automation", matching_categories(["capture", "automation"]))
+        self.assertIn("developer-tools", matching_categories(["terminal", "shell-execution"]))
+        self.assertIn("capture", matching_categories(["transcript-search"]))
+        self.assertIn("code", matching_categories(["markdown-formatting"]))
         records = [
             {"id": "a", "name": "A", "capabilities": ["chat"], "overlap_with": ["b"], "recommended_role": "A"},
             {"id": "b", "name": "B", "capabilities": ["chat"], "overlap_with": ["a"], "recommended_role": "B"},
