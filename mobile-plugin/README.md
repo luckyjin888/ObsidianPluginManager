@@ -1,6 +1,6 @@
-# Cross-platform Manager plugin foundation
+# Vault Extension Manager
 
-This directory contains the TypeScript Obsidian plugin foundation for the cross-platform manager. Its community-plugin ID is `cross-platform-manager`, following the current Obsidian manifest naming rules.
+This directory contains the TypeScript runtime source for Vault Extension Manager, the Obsidian Community Plugin distribution maintained in this repository. Its community-plugin ID is `cross-platform-manager`, following the current Obsidian manifest naming rules.
 
 ## Current scope
 
@@ -30,7 +30,7 @@ The CI workflow uploads this ZIP as a 14-day GitHub Actions artifact. This is a 
 1. Open the successful GitHub Actions run for this PR and download the `cross-platform-manager-0.1.0` artifact.
 2. Extract the ZIP so the plugin package itself is available as a ZIP containing `manifest.json` and `main.js` at its root.
 3. In Obsidian, install a trusted ZIP installer that supports mobile, then select the ZIP from the device's Files app.
-4. Enable **Cross-platform Manager** under Settings → Community plugins.
+4. Enable **Vault Extension Manager** under Settings → Community plugins.
 5. Run **Open plugin compatibility catalogue** from the command palette.
 
 If the ZIP installer cannot access the downloaded file on iOS, use a trusted desktop-based test installation route instead. Do not manually move files into hidden iOS vault folders unless you understand the storage layout.
