@@ -46,7 +46,7 @@ def main() -> int:
         or not manifest["name"].strip()
         or "plugin" in manifest["name"].lower()
         or "obsidian" in manifest["name"].lower()
-        or not re.fullmatch(r"[A-Za-z0-9 +()\\-]+", manifest["name"])
+        or not re.fullmatch(r"[A-Za-z0-9 +()-]+", manifest["name"])
     ):
         fail("manifest name must use allowed basic characters and must not contain 'Obsidian' or 'Plugin'")
     for field in ("version", "minAppVersion"):
