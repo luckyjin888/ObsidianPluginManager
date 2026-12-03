@@ -39,7 +39,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install plugin build dependencies
+      - name: Install root Community Directory build dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install adapter test dependencies
         working-directory: mobile-plugin
         run: npm install --no-audit --no-fund
       - name: Validate Obsidian community manifest
