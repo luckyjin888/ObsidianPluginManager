@@ -44,10 +44,10 @@ The generic product capabilities above remain owned by V500. Any missing reusabl
 
 ## Automated CI evidence
 
-For PR #25 head commit `db8a1d2cbdd90c9394f1aef393dc2122a9a23ce4`, both GitHub Actions workflows completed successfully on 2026-12-03:
+For PR #25 head commit `2419e0aba7a7ee30b84a4fa3e2c799d6414cf1c0`, the latest GitHub Actions evidence checked on 2026-12-03 is:
 
-- **Obsidian Plugin CI**: macOS, Ubuntu, and Windows jobs passed. Each job validated both manifests, checked the Obsidian runtime API boundary, type-checked the adapter, ran helper tests, built the adapter, ran the repository-root Community Directory build, and packaged a test ZIP.
-- **Tests**: Obsidian adapter build/package passed on Ubuntu, macOS, and Windows. Python compile/catalogue/manifest/unit-test jobs passed for Python 3.10, 3.11, and 3.12 on Ubuntu, macOS, and Windows.
+- **Tests** (run [47097133807](https://github.com/luckyjin888/V500/actions/runs/47097133807)): all 12 jobs passed. Obsidian adapter build/package passed on Ubuntu, macOS, and Windows; Python compile/catalogue/manifest/unit-test jobs passed for Python 3.10, 3.11, and 3.12 on Ubuntu, macOS, and Windows.
+- **Obsidian Plugin CI** (run [47097133673](https://github.com/luckyjin888/V500/actions/runs/47097133673)): Ubuntu and Windows jobs passed; macOS job was still queued at the time of review. Do not describe this workflow as fully passed until the macOS job completes successfully.
 - These are CI runner results. They do not replace physical device tests or prove compatibility with every OS release, architecture, or Obsidian build.
 
 ## Platform evidence
