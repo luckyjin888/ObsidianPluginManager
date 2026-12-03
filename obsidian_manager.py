@@ -1395,15 +1395,22 @@ def offer_version_consistency(app, vault):
     """Compare installed app/plugins with public stable releases; use native updater for changes."""
     say("\n" + "=" * 58)
     say("Obsidian / 社区插件版本一致性检查")
+    installed_app = app_version(app) if app else "未知"
     try:
-        installed_app = app_version(app) if app else "未知"
         latest_app = fetch_latest_obsidian_version()
-        plugins = inspect_installed_plugins(vault)
-        report = build_version_report(installed_app, latest_app, plugins)
-        print_version_report(report, say)
     except Exception as exc:
-        say(f"版本检查未能完整完成：{exc}")
-        say("未执行任何更新；网络或版本来源无法确认时不会误报通过。")
+        latest_app = "未知"
+        say(f"无法读取 Obsidian 官方稳定版版本：{exc}")
+    try:
+        plugins = inspect_installed_plugins(vault)
+    except Exception as exc:
+        plugins = []
+        say(f"无法完成社区插件版本检查：{exc}")
+    report = build_version_report(installed_app, latest_app, plugins)
+    print_version_report(report, say)
+    if latest_app == "未知":
+        say("本体版本结果为未知；网络恢复后可重新检查。")
+    say("版本检查未执行自动写入；更新按 Obsidian 官方更新器流程进行。")
 
 
 def offer_plugin_intelligence(vault):

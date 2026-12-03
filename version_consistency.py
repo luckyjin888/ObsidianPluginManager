@@ -13,7 +13,7 @@ OBSIDIAN_CHANGELOG_URL = "https://obsidian.md/changelog/"
 COMMUNITY_REGISTRY_URL = "https://raw.githubusercontent.com/obsidianmd/obsidian-releases/master/community-plugins.json"
 USER_AGENT = "ObsidianPluginManager-VersionCheck/1.0"
 TIMEOUT = 12
-MAX_RESPONSE_BYTES = 2 * 1024 * 1024
+MAX_RESPONSE_BYTES = 8 * 1024 * 1024
 VERSION_RE = re.compile(r"^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$")
 REPOSITORY_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 
@@ -93,7 +93,9 @@ def fetch_latest_plugin_release_version(repository: str) -> str:
     """Resolve GitHub's latest stable-release redirect without API or token."""
     if not isinstance(repository, str) or not REPOSITORY_RE.fullmatch(repository):
         raise ValueError("插件仓库地址格式无效。")
-    _payload, final_url = _read_url(f"https://github.com/{repository}/releases/latest", max_bytes=1024)
+    request = urllib.request.Request(f"https://github.com/{repository}/releases/latest", headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+        final_url = response.geturl()
     parsed = urllib.parse.urlparse(final_url)
     expected = f"/{repository}/releases/tag/"
     if parsed.scheme != "https" or parsed.netloc.lower() != "github.com" or not parsed.path.startswith(expected):

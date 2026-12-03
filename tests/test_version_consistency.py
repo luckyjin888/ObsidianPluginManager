@@ -24,6 +24,12 @@ class VersionConsistencyTests(unittest.TestCase):
         page = "<h2>1.16.0 Desktop</h2><p>catalyst</p><h2>1.15.1 Desktop</h2><p>public</p><h2>1.15.1 Mobile</h2><p>public</p>"
         self.assertEqual(versions.extract_latest_stable_desktop_version(page), "1.15.1")
 
+    def test_github_release_redirect_extracts_stable_tag_without_body(self):
+        with unittest.mock.patch.object(versions, "_read_url", return_value=(
+            b"", "https://github.com/owner/sample/releases/tag/v1.2.3"
+        )):
+            self.assertEqual(versions.fetch_latest_plugin_release_version("owner/sample"), "1.2.3")
+
     def test_missing_stable_release_is_error(self):
         with self.assertRaises(ValueError):
             versions.extract_latest_stable_desktop_version("<p>1.16.0 Desktop catalyst</p>")
