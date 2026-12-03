@@ -13,7 +13,7 @@ const bundled = await build({
   write: false,
 });
 const encoded = Buffer.from(bundled.outputFiles[0].text).toString("base64");
-const { stageInstallPlan } = await import(`data:text/javascript;base64,${encoded}`);
+const { stageInstallPlan, cleanupStagedInstall } = await import(`data:text/javascript;base64,${encoded}`);
 
 function bytes(value) {
   return new Uint8Array(Buffer.from(value, "utf8"));
@@ -147,4 +147,34 @@ test("cleans up staged files when read-back integrity verification fails", async
   assert.match(result.reason, /read-back verification failed/);
   assert.deepEqual(result.leftoverPaths, []);
   assert.equal([...adapter.files.keys()].some((path) => path.includes(".plugin-manager-staging")), false);
+});
+
+
+test("cleans temporary staged assets after successful install without touching live files", async () => {
+  const adapter = new FakeAdapter();
+  const plan = makePlan();
+  const staged = await stageInstallPlan({
+    adapter, plan, transactionId: "tx-007", confirmed: true,
+  });
+  assert.equal(staged.status, "staged");
+  const liveBefore = Buffer.from(adapter.files.get(".obsidian/plugins/sample-tool/main.js")).toString();
+  const cleanup = await cleanupStagedInstall(adapter, staged.files, staged.stagingDirectory);
+  assert.deepEqual(cleanup.leftoverPaths, []);
+  assert.equal(cleanup.removed.length, staged.files.length + 1);
+  assert.equal(Buffer.from(adapter.files.get(".obsidian/plugins/sample-tool/main.js")).toString(), liveBefore);
+  assert.equal([...adapter.files.keys()].some((path) => path.includes("tx-007")), false);
+});
+
+test("refuses cleanup paths outside the transaction directory", async () => {
+  const adapter = new FakeAdapter();
+  const staged = [{
+    name: "main.js",
+    path: ".obsidian/plugins/sample-tool/main.js",
+    byteLength: 1,
+    sha256: "0".repeat(64),
+  }];
+  const cleanup = await cleanupStagedInstall(adapter, staged, ".obsidian/plugins/.plugin-manager-staging/sample-tool/tx-008");
+  assert.deepEqual(cleanup.removed, []);
+  assert.deepEqual(cleanup.leftoverPaths, [".obsidian/plugins/sample-tool/main.js"]);
+  assert.equal(adapter.files.has(".obsidian/plugins/sample-tool/main.js"), true);
 });
