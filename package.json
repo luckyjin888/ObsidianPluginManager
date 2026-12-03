@@ -1,7 +1,7 @@
 {
-  "name": "vault-extension-manager-community-build",
+  "name": "v500-community-build",
   "private": true,
-  "description": "Build tooling for the Obsidian Community Plugin distribution.",
+  "description": "Build tooling for the V500 Obsidian Community distribution.",
   "scripts": {
     "build": "npm --prefix mobile-plugin run build && node tools/copy_obsidian_bundle.mjs"
   },
