@@ -11,6 +11,7 @@ from quickadd_shortcuts import configure_quickadd_shortcuts
 from plugin_compatibility import analyze_plugin_compatibility, format_overlap_notices
 from plugin_install_transaction import backup_vault_state, restore_vault_state
 from plugin_intelligence import build_catalog
+from version_consistency import fetch_latest_obsidian_version, inspect_installed_plugins, build_version_report, print_version_report
 from datetime import datetime, timezone
 
 VERSION = "0.6.7"
@@ -1390,6 +1391,21 @@ def normalize_repo(repo):
     return re.sub(r"\.git$", "", value).lower()
 
 
+def offer_version_consistency(app, vault):
+    """Compare installed app/plugins with public stable releases; use native updater for changes."""
+    say("\n" + "=" * 58)
+    say("Obsidian / 社区插件版本一致性检查")
+    try:
+        installed_app = app_version(app) if app else "未知"
+        latest_app = fetch_latest_obsidian_version()
+        plugins = inspect_installed_plugins(vault)
+        report = build_version_report(installed_app, latest_app, plugins)
+        print_version_report(report, say)
+    except Exception as exc:
+        say(f"版本检查未能完整完成：{exc}")
+        say("未执行任何更新；网络或版本来源无法确认时不会误报通过。")
+
+
 def offer_plugin_intelligence(vault):
     """Show a read-only categorized catalogue using reviewed metadata and optional public GitHub stats."""
     if not ask_yes_no("\n是否生成当前 Vault 的插件智能档案（只读）？"):
@@ -1568,6 +1584,7 @@ def main():
         say("目录初始化未完成；已跳过插件盘点、安装与启用流程。")
         say("检查结束。本工具未读取笔记正文。")
         return 0
+    offer_version_consistency(app, vault)
     audit_plugins(vault)
     offer_plugin_intelligence(vault)
     if cli:
