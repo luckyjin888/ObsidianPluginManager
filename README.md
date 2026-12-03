@@ -1,3 +1,17 @@
+# Obsidian Manager — Community Plugin Distribution
+
+This repository also contains the Obsidian Community Plugin distribution of **ObsidianPluginManager**. The Obsidian runtime source of truth is `mobile-plugin/`; the desktop Python manager remains a separate application in this same repository.
+
+**Current adapter scope:** searchable curated plugin catalogue, evidence-based platform/risk labels, release inspection, SHA-256 and manifest verification, user-confirmed installation with backups/rollback, and current-Vault desired-plugin policy management.
+
+**Important:** This is not an official Obsidian product or endorsement. `isDesktopOnly: false` is not proof of mobile compatibility. Physical tests on Windows, macOS, iPhone, iPad, and Android are still required before making platform support claims. Batch management, third-party plugin enable/disable/uninstall, arbitrary plugin settings backup, and the full ratings/reviews/intelligence feature set are not currently exposed by this adapter.
+
+- Obsidian plugin runtime source: [mobile-plugin/](mobile-plugin/)
+- Release readiness and 1.0.0 acceptance gates: [docs/OBSIDIAN_PLUGIN_RELEASE_READINESS.md](docs/OBSIDIAN_PLUGIN_RELEASE_READINESS.md)
+- Community plugin manifest: [manifest.json](manifest.json)
+
+---
+
 # ObsidianPluginManager
 
 一个以安全、透明、用户确认优先为原则的 Obsidian 插件盘点与初步审查工具。
