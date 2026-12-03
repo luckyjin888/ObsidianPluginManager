@@ -11,20 +11,20 @@ from typing import Any, Callable
 from urllib.request import Request, urlopen
 
 REGISTRY_URL = "https://raw.githubusercontent.com/obsidianmd/obsidian-releases/master/community-plugins.json"
-STATS_URL = "https://raw.githubusercontent.com/obsidianmd/obsidian-releases/master/community-plugin-stats.json"
 USER_AGENT = "ObsidianPluginManager-PluginIntelligence/1.1"
 
 TAXONOMY = {
     "ai-assistant": {"label": "AI 助手与 Agent", "keywords": {"llm-chat", "ai-agent", "ai-summarization", "vault-editing"}},
     "knowledge-management": {"label": "知识管理", "keywords": {"knowledge-qa", "knowledge-graph", "linking", "tagging"}},
-    "capture": {"label": "内容采集", "keywords": {"capture", "quick-capture", "youtube-caption-fetch", "timestamped-transcript", "web-clipping"}},
+    "capture": {"label": "内容采集", "keywords": {"capture", "quick-capture", "youtube-caption-fetch", "timestamped-transcript", "web-clipping", "transcript-search"}},
     "automation": {"label": "自动化与模板", "keywords": {"automation", "templates", "commands", "workflow"}},
     "file-reading": {"label": "文件与文档", "keywords": {"pdf-reading", "pdf-annotation", "office", "attachments"}},
-    "code": {"label": "代码编辑与展示", "keywords": {"code-editing", "codeblock-rendering", "code-execution"}},
+    "code": {"label": "代码编辑与展示", "keywords": {"code-editing", "codeblock-rendering", "code-execution", "markdown-formatting"}},
     "sync-backup": {"label": "同步与备份", "keywords": {"version-control", "sync", "backup"}},
     "productivity": {"label": "任务与效率", "keywords": {"task-management", "calendar", "table-editing"}},
     "media": {"label": "音频、视频与图像", "keywords": {"audio-recording", "speech-to-text", "drawing", "whiteboard"}},
     "language": {"label": "语言与写作", "keywords": {"spellcheck", "grammar-check", "translation", "writing"}},
+    "developer-tools": {"label": "终端与开发工具", "keywords": {"terminal", "shell-execution"}},
 }
 
 
