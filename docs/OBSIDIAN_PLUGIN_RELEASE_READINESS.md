@@ -40,7 +40,7 @@ Not implemented in this adapter and must not be advertised as available:
 - Cross-device synchronization of plugin binaries, settings, credentials, or enablement state.
 - Management of other Vaults.
 
-The generic product capabilities above remain owned by V500. Any missing reusable capability must be implemented in A's shared core before an Obsidian-specific adapter is added.
+The generic product capabilities above remain owned by V500. Any missing reusable capability must be implemented in V500's shared core before an Obsidian-specific adapter is added.
 
 ## Platform evidence
 
@@ -78,7 +78,7 @@ Until these gates are evidenced, this is a release-candidate foundation, not a c
 3. Run the plugin CI and inspect all three desktop runner results.
 4. Create a Git tag exactly matching the root manifest version (for example `1.0.0`).
 5. The release workflow runs the repository-root build command and publishes `main.js`, `manifest.json`, and `styles.css`.
-6. Submit the public A repository through the Obsidian Community developer dashboard and resolve all automated review findings.
+6. Submit the public V500 repository through the Obsidian Community developer dashboard and resolve all automated review findings.
 7. Do not claim approval until Obsidian accepts the listing.
 
 No repository visibility changes, tag pushes, formal releases, PR merges, or Community Directory submissions are performed by this preparation workflow.
