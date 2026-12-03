@@ -4,7 +4,7 @@ import { detectRuntimePlatform } from "./platform";
 import { inspectLatestRelease, type ReleaseInspection } from "./release-inspector";
 import { verifyLatestReleaseAssets } from "./release-verifier";
 import { buildInstallPlan } from "./install-transaction";
-import { createObsidianInstallStagingAdapter, stageInstallPlan } from "./install-staging";
+import { cleanupStagedInstall, createObsidianInstallStagingAdapter, stageInstallPlan } from "./install-staging";
 import { commitStagedInstall, createObsidianInstallCommitAdapter } from "./install-commit";
 import catalogData from "../../shared/plugin-catalog.json";
 
@@ -241,8 +241,16 @@ export class PluginCatalogModal extends Modal {
               result.plan, staged.files, staged.stagingDirectory, transactionId, true, new Date().toISOString(),
             );
             if (committed.status === "installed") {
-              new Notice("Installed " + plugin.name + " v" + result.plan.releaseVersion + ". Backup retained at " + committed.backupDirectory + ". Plugin enablement was not changed.", 10000);
-              releaseDetails.createEl("p", { text: "Installed " + result.plan.releaseVersion + "; backup retained at " + committed.backupDirectory + ". Enable/reload manually if needed." });
+              const cleanup = await cleanupStagedInstall(
+                createObsidianInstallStagingAdapter(this.app.vault.adapter),
+                staged.files,
+                staged.stagingDirectory,
+              );
+              const cleanupNote = cleanup.leftoverPaths.length > 0
+                ? " Temporary staging cleanup needs attention: " + cleanup.leftoverPaths.join(", ")
+                : " Temporary staging files cleaned up.";
+              new Notice("Installed " + plugin.name + " v" + result.plan.releaseVersion + ". Backup retained at " + committed.backupDirectory + ". Plugin enablement was not changed." + cleanupNote, 12000);
+              releaseDetails.createEl("p", { text: "Installed " + result.plan.releaseVersion + "; backup retained at " + committed.backupDirectory + ". Enable/reload manually if needed." + cleanupNote });
             } else if (committed.status === "blocked") {
               new Notice("Installation blocked: " + committed.reason, 10000);
             } else {
