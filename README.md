@@ -1,6 +1,6 @@
-# Obsidian Manager — Community Plugin Distribution
+# Vault Extension Manager — Community Plugin Distribution
 
-This repository also contains the Obsidian Community Plugin distribution of **ObsidianPluginManager**. The Obsidian runtime source of truth is `mobile-plugin/`; the desktop Python manager remains a separate application in this same repository.
+This repository also contains the Obsidian Community Plugin distribution of **Vault Extension Manager**. The Obsidian runtime source of truth is `mobile-plugin/`; the desktop Python manager remains a separate application in this same repository.
 
 **Current adapter scope:** searchable curated plugin catalogue, evidence-based platform/risk labels, release inspection, SHA-256 and manifest verification, user-confirmed installation with backups/rollback, and current-Vault desired-plugin policy management.
 
