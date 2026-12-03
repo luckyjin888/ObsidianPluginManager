@@ -1,97 +1,76 @@
 # Vault Extension Manager
 
-This directory contains the TypeScript runtime source for Vault Extension Manager, the Obsidian Community Plugin distribution maintained in this repository. Its community-plugin ID is `cross-platform-manager`, following the current Obsidian manifest naming rules.
+Vault Extension Manager is the Obsidian Community Plugin distribution of the ObsidianPluginManager product. This repository is the single product source of truth; the TypeScript runtime adapter lives in `mobile-plugin/`.
 
-## Current scope
+- Plugin ID: `cross-platform-manager`
+- Display name: `Vault Extension Manager`
+- Current development version: `0.1.0`
+- License: GPL-3.0-only
 
-- Loads through the Obsidian plugin lifecycle.
-- Detects iOS, Android, macOS, Windows, Linux, and fallback platforms using Obsidian's `Platform` API.
-- Adds a command that reports the detected platform.
-- Declares `isDesktopOnly: false`; this is a packaging declaration, **not** proof of real-device compatibility.
+## Features in this adapter
+
+- Search the bundled plugin catalogue by plugin name or ID.
+- Review risk notes and separate Windows, macOS, iOS, iPadOS, and Android compatibility evidence.
+- Check installation eligibility against the current runtime and evidence policy.
+- Inspect the latest stable GitHub Release of a catalogue entry.
+- Download only allowlisted release assets and verify their GitHub-published SHA-256 digests.
+- Validate the downloaded manifest, plugin ID, release version, and minimum Obsidian API version.
+- Install one selected plugin at a time after explicit user confirmation.
+- Stage verified files, back up existing `manifest.json`, `main.js`, and `styles.css`, verify writes, and attempt rollback if a live write fails.
+- Remove temporary staging files after a successful install while retaining the verified backup.
+- Preview and manage the current Vault's shared desired-plugin policy, including backup and restore workflows.
+
+The installer writes only the selected plugin's allowlisted runtime files under the current Vault's configured `.obsidian/plugins/<plugin-id>/` directory. It does not overwrite `data.json`, arbitrary plugin settings, unknown files, or enablement state. A user may need to enable/reload an installed plugin manually.
+
+## Important limits
+
+- This adapter currently installs **one plugin at a time**; batch installation is not implemented.
+- It does not enable, disable, or uninstall third-party plugins.
+- It does not back up or restore arbitrary third-party plugin settings or credentials.
+- It does not synchronize plugin binaries, settings, credentials, or enablement between devices.
+- It manages only the current Vault; it cannot manage other Vaults.
+- Product-wide reviews, ratings, popularity, and the full intelligence/comparison features are not all exposed in this adapter.
+
+## Platform compatibility and safety
+
+The manifest sets `isDesktopOnly: false` because the adapter is written against Obsidian's cross-platform APIs. This is **not** a claim that every platform has been physically tested.
+
+Catalogue entries marked `declared_unverified`, `unknown`, or `incompatible` are blocked by the installation policy. The current catalogue has no platform evidence marked `verified`, so installation remains blocked until real device evidence is reviewed and recorded. Do not change entries to `verified` merely to enable installation.
+
+CI on Windows, macOS, and Ubuntu tests build and helper behavior on those runners. It does not prove runtime compatibility in Obsidian on Windows, macOS, iPhone, iPad, or Android. Record device model, OS version, Obsidian version, plugin version, test steps, and results before making platform claims.
+
+## Network and privacy
+
+- The adapter contacts GitHub's public API to inspect a selected repository's latest stable release and downloads only the allowlisted release assets required for a user-requested installation.
+- It does not send Vault note contents, API keys, cookies, or private plugin settings to the project.
+- It does not include client-side telemetry.
+- The current Vault is modified only when the user confirms an installation or explicitly saves/restores the shared plugin policy. Existing allowlisted runtime files are backed up before replacement.
 
 ## Build and package
 
 Requires Node.js 20+, npm, and Python 3.
 
+For Community Directory build verification, the repository root exposes a build command:
+
+```sh
+npm install
+npm run build
+```
+
+This builds `mobile-plugin/src/main.ts` and assembles the root `main.js` expected by Obsidian. For adapter development and test packaging:
+
 ```sh
 cd mobile-plugin
 npm install
-npm run build
-npx tsc --noEmit
-npm run package
+npm run verify
 ```
 
-The build emits `main.js`. Packaging creates a flat ZIP in `mobile-plugin/dist/` containing `main.js`, `manifest.json`, and `styles.css` when present. The ZIP is checked to ensure the runtime files are at its root, not nested inside another directory.
+The CI workflow packages a flat ZIP containing `main.js`, `manifest.json`, and `styles.css` when present. The Actions artifact is a test package, not a formal GitHub Release or an approved Community Directory listing.
 
-The CI workflow uploads this ZIP as a 14-day GitHub Actions artifact. This is a test artifact, not a GitHub Release and not an official Obsidian community listing.
+## Test installation
 
-## Installing a test build on a phone or tablet
+Use the ZIP artifact from a successful GitHub Actions run for this PR. On mobile, use a trusted ZIP installer that supports your Obsidian platform. If iOS/iPadOS cannot access the downloaded ZIP through the chosen installer, use a trusted desktop-based test route rather than manually modifying hidden vault folders.
 
-1. Open the successful GitHub Actions run for this PR and download the `cross-platform-manager-0.1.0` artifact.
-2. Extract the ZIP so the plugin package itself is available as a ZIP containing `manifest.json` and `main.js` at its root.
-3. In Obsidian, install a trusted ZIP installer that supports mobile, then select the ZIP from the device's Files app.
-4. Enable **Vault Extension Manager** under Settings → Community plugins.
-5. Run **Open plugin compatibility catalogue** from the command palette.
+## Official release status
 
-If the ZIP installer cannot access the downloaded file on iOS, use a trusted desktop-based test installation route instead. Do not manually move files into hidden iOS vault folders unless you understand the storage layout.
-
-## Explicit limitations
-
-This first test package does **not** install, update, enable, disable, or remove other plugins. It does not synchronize plugin settings or policies between devices. Catalogue compatibility values are evidence-based and may remain unknown until the relevant platform is tested.
-
-No mobile compatibility is claimed solely because `isDesktopOnly` is false. Physical testing is still required on iPhone and iPad; Windows and macOS desktop regression coverage remains part of the existing test matrix.
-
-## Explicit non-goals at P3
-
-No plugin installation, filesystem traversal, vault adapter casting, enable/disable changes, settings overwrite, remote policy synchronization, or automatic uninstall is implemented. These require separate safety design and platform validation.
-
-Mobile code must not import Node.js or Electron APIs. The build script itself uses Node.js as a development-time tool; it is not bundled into the Obsidian runtime.
-
-## Catalogue view
-
-The plugin includes an **Open plugin compatibility catalogue** command. It reads the versioned JSON catalogue bundled from `../shared/plugin-catalog.json`, supports name/ID filtering, and displays the recorded status for Windows, macOS, iOS, iPadOS, and Android.
-
-The view is read-only. It does not install, enable, disable, update, or remove plugins. Compatibility labels reflect the catalogue evidence and do not infer support from the upstream desktop-only flag.
-
-## P4.1 eligibility preflight
-
-The catalogue includes a **Check install eligibility** action. This is a read-only policy gate: it blocks unknown, declared-but-untested, and incompatible platform entries, rejects non-canonical upstream URLs, and requires both iOS and iPadOS catalogue evidence because Obsidian exposes a shared iOS runtime flag for iPhone/iPad.
-
-A passed preflight is **not** permission to install. Release provenance/digest validation, downloaded manifest validation, version checks, staging, backups, rollback, and user confirmation must all be implemented before any file writes are enabled. The current action never downloads or writes files.
-
-
-## P4.2 latest-release inspection (metadata only)
-
-The catalogue now offers **Inspect latest release** for an upstream GitHub repository. It uses Obsidian's public `requestUrl` API to inspect the repository's latest published stable GitHub Release. It accepts semantic-version tags, requires `manifest.json` and `main.js`, permits only those files plus optional `styles.css`, validates GitHub release-asset URLs, and enforces per-file/total size limits (256 KiB / 20 MiB / 2 MiB; 25 MiB total).
-
-The inspector reports whether GitHub publishes a syntactically valid SHA-256 asset digest. If a digest is missing or invalid, the release is marked **not installable**. Even when digest metadata is present, the downloaded bytes have not yet been fetched or hashed, the manifest has not yet been parsed, and no installation is possible. HTTP 404, 403, and 429 responses fail closed; there is no branch/source-archive fallback. No files are downloaded or written to the vault.
-
-
-## P4.3 downloaded-byte verification (no vault writes)
-
-The catalogue adds **Verify downloaded release files** after release metadata inspection. It downloads only the allowlisted release assets into memory, checks the downloaded byte length against GitHub metadata, computes SHA-256 with Web Crypto, compares the result with GitHub's published digest, parses the digest-verified manifest, and checks plugin ID, release version, `minAppVersion` against the running Obsidian version, and an explicit `isDesktopOnly: false` declaration.
-
-This step does not execute downloaded code, retain files, create plugin folders, or write to the vault. A successful verification is not an installation. Redirect handling is delegated to Obsidian's `requestUrl`; its response API does not expose the final redirected URL, so this stage cannot independently attest the final CDN hostname. The source asset URL is still restricted to the expected GitHub repository release path. Staging, backups, rollback, and explicit confirmation remain disabled.
-
-**Runtime version:** The verifier uses the officially exported Obsidian `apiVersion` value to compare the running app's API version against manifest `minAppVersion`. This is the public API version and follows the desktop app release cycle; it is not an undocumented `App.version` property.
-
-
-## Shared plugin policy preview (read-only)
-
-The command **Preview shared plugin policy (read-only)** looks for `PluginManager/shared-policy.json` in the current Vault. If present, it validates a strict schema (maximum 64 KiB and 200 entries) and displays desired plugin IDs with compatibility evidence from this device's bundled catalogue. Unknown IDs remain inert. The preview does not create or edit the file, install plugins, inspect installed/enabled state, fetch URLs from policy content, or copy plugin binaries/settings between devices. A missing policy file is reported without creating one.
-
-
-The preview also scans sibling filenames for possible conflict copies and displays a SHA-256 fingerprint of the exact policy text when Web Crypto is available. These are advisory diagnostics only: sync providers use different naming conventions, and a fingerprint does not lock the file or prevent concurrent edits. Review possible copies manually; the plugin never deletes or reconciles them automatically.
-
-
-When a possible conflict copy is found, the preview can read a bounded candidate JSON file and show plugin IDs present only in that candidate versus only in the current policy. This is a comparison aid, not an automatic merge: both files remain untouched, and the user must reconcile them manually. Files larger than the policy size limit are skipped before reading.
-
-
-### Future write-safety boundary
-
-The design specifies `Vault.cachedRead()` followed by `Vault.process()` with an exact baseline comparison inside the synchronous process callback. If the current content differs from the baseline, a future editor must abort rather than overwrite. Obsidian documents this as protection against a file changing between its read and write; it is not a distributed lock and cannot prevent a sync provider from delivering another device's version later. No policy writer is enabled.
-
-
-### Conflict resolution preview foundation
-
-A tested helper can build an in-memory proposed policy from two valid policy copies. Each plugin ID requires an explicit choice to keep the current entry, keep the candidate entry, or remove it. Notes follow the chosen source. Missing or invalid choices are rejected. The helper returns preview JSON only and does not save to the Vault; interactive resolution controls and writing remain future work.
+This branch is a development candidate, not a published 1.0.0 release and not an approved Community Plugin listing. Follow [the release readiness checklist](../docs/OBSIDIAN_PLUGIN_RELEASE_READINESS.md) before creating a version tag or submitting it to the Community Directory.
