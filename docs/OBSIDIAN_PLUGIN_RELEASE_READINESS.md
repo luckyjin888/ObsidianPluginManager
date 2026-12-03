@@ -7,7 +7,7 @@ Last reviewed: 2026-12-03
 - The product repository `luckyjin888/ObsidianPluginManager` remains the only product source of truth.
 - Obsidian runtime source stays in `mobile-plugin/`; the desktop Python manager remains in the repository root.
 - Root `manifest.json`, `versions.json`, `styles.css`, and GitHub Release assets form the Obsidian Community Plugin distribution surface.
-- CI builds `mobile-plugin/src/main.ts` and assembles the root `main.js` only for a release. The generated bundle is not committed to the product source.
+- The repository root exposes `npm run build` for the Community Directory scanner; it builds `mobile-plugin/src/main.ts` and assembles root `main.js`. The generated bundle is ignored by Git and is not committed to the product source.
 - The former adapter repository `ConsistentReturns/ObsidianPluginManager-ObsidianPlugin` remains private and is retained as migration/audit history. Its PR #1 is not merged.
 
 ## A/B parity review
@@ -28,7 +28,7 @@ Implemented in the current adapter source (subject to CI and device verification
 - Installation eligibility preflight.
 - GitHub latest stable release inspection.
 - SHA-256 digest and downloaded asset/manifest verification.
-- User-confirmed staged installation with backups, read-back verification, and rollback attempts.
+- User-confirmed single-plugin staged installation with backups, read-back verification, rollback attempts, and temporary staging cleanup after success.
 - Current-Vault desired-plugin policy preview, edit, backup, and restore workflows.
 
 Not implemented in this adapter and must not be advertised as available:
@@ -62,12 +62,12 @@ Version 1.0.0 must not be tagged merely by changing a version string. All gates 
 
 1. This branch's CI passes on Windows, macOS, and Ubuntu.
 2. Runtime source audit confirms no Node.js/Electron-only runtime dependency.
-3. Obsidian community metadata validator passes and root release assets are generated reproducibly.
+3. Obsidian community metadata validator passes, the root `npm run build` command succeeds for Community Directory build verification, and release assets are generated reproducibly.
 4. Installation transaction tests cover corrupt downloads, digest mismatch, path traversal, interrupted writes, backup failure, rollback failure, and existing user data preservation.
-5. Physical smoke tests are completed on Windows, macOS, iPhone, iPad, and Android; unsupported capabilities are explicitly documented.
+5. Physical smoke tests are completed on Windows, macOS, iPhone, iPad, and Android; unsupported capabilities are explicitly documented. Catalogue entries remain blocked until evidence is reviewed and recorded.
 6. Security review confirms all writes stay within the current Vault's allowed plugin path and require explicit user confirmation.
 7. README, LICENSE, manifest, versions map, and release notes accurately describe only implemented capabilities.
-8. Obsidian Community Directory automated checks pass before submission.
+8. Obsidian Community Directory automated checks pass before submission, including manifest, release assets, source code, and build verification. The display name must not include the Obsidian trademark or the word Plugin.
 
 Until these gates are evidenced, this is a release-candidate foundation, not a completed 1.0.0 and not an approved Community Plugin listing.
 
@@ -77,7 +77,7 @@ Until these gates are evidenced, this is a release-candidate foundation, not a c
 2. Run `python tools/validate_obsidian_release.py`.
 3. Run the plugin CI and inspect all three desktop runner results.
 4. Create a Git tag exactly matching the root manifest version (for example `1.0.0`).
-5. The release workflow builds `mobile-plugin/`, copies the bundle to root `main.js`, and publishes `main.js`, `manifest.json`, and `styles.css`.
+5. The release workflow runs the repository-root build command and publishes `main.js`, `manifest.json`, and `styles.css`.
 6. Submit the public A repository through the Obsidian Community developer dashboard and resolve all automated review findings.
 7. Do not claim approval until Obsidian accepts the listing.
 
