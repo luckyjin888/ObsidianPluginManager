@@ -166,8 +166,10 @@ export async function cleanupStagedInstall(
   const prefix = `${stagingDirectory}/`;
   const removed: string[] = [];
   const leftoverPaths: string[] = [];
+  let unsafeEntry = false;
   for (const file of [...staged].reverse()) {
     if (!ALLOWED.has(file.name) || !file.path.startsWith(prefix) || file.path.slice(prefix.length).includes("/")) {
+      unsafeEntry = true;
       leftoverPaths.push(file.path);
       continue;
     }
@@ -179,12 +181,15 @@ export async function cleanupStagedInstall(
       leftoverPaths.push(file.path);
     }
   }
-  try {
-    if (await adapter.exists(stagingDirectory)) await adapter.removeDirectory(stagingDirectory);
-    if (await adapter.exists(stagingDirectory)) leftoverPaths.push(stagingDirectory);
-    else removed.push(stagingDirectory);
-  } catch {
-    leftoverPaths.push(stagingDirectory);
+  // Do not attempt directory cleanup if any supplied entry escaped the transaction.
+  if (!unsafeEntry) {
+    try {
+      if (await adapter.exists(stagingDirectory)) await adapter.removeDirectory(stagingDirectory);
+      if (await adapter.exists(stagingDirectory)) leftoverPaths.push(stagingDirectory);
+      else if (removed.length > 0) removed.push(stagingDirectory);
+    } catch {
+      leftoverPaths.push(stagingDirectory);
+    }
   }
   return { removed, leftoverPaths };
 }
