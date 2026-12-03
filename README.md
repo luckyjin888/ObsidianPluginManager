@@ -1,30 +1,33 @@
-# Vault Extension Manager — Community Plugin Distribution
+# V500 — Vault 500
 
-This repository also contains the Obsidian Community Plugin distribution of **Vault Extension Manager**. The Obsidian runtime source of truth is `mobile-plugin/`; the desktop Python manager remains a separate application in this same repository.
+**V500** is a cross-platform ecosystem manager for the Obsidian plugin community. It helps users discover, understand, evaluate, compare, install, configure, update, and maintain existing community plugins without rewriting them or changing their original behavior.
 
-**Current adapter scope:** searchable curated plugin catalogue, evidence-based platform/risk labels, release inspection, SHA-256 and manifest verification, user-confirmed installation with backups/rollback, and current-Vault desired-plugin policy management.
+This repository is the single product source of truth. V500 has two coordinated runtime forms: a Python-based desktop application and an Obsidian TypeScript adapter in the mobile-plugin/ directory. They share product direction and reusable data/models while keeping platform-specific dependencies, builds, and tests separate.
 
-**Important:** This is not an official Obsidian product or endorsement. `isDesktopOnly: false` is not proof of mobile compatibility. Physical tests on Windows, macOS, iPhone, iPad, and Android are still required before making platform support claims. Batch management, third-party plugin enable/disable/uninstall, arbitrary plugin settings backup, and the full ratings/reviews/intelligence feature set are not currently exposed by this adapter.
+**Current Obsidian adapter scope:** searchable curated plugin catalogue, evidence-based platform/risk labels, release inspection, SHA-256 and manifest verification, user-confirmed single-plugin installation with backups/rollback, and current-Vault desired-plugin policy management.
 
-- Obsidian plugin runtime source: [mobile-plugin/](mobile-plugin/)
-- Release readiness and 1.0.0 acceptance gates: [docs/OBSIDIAN_PLUGIN_RELEASE_READINESS.md](docs/OBSIDIAN_PLUGIN_RELEASE_READINESS.md)
-- Community plugin manifest: [manifest.json](manifest.json)
+**Important:** V500 is an independent community project, not an official Obsidian product or endorsement. isDesktopOnly=false is not proof of mobile compatibility. Physical tests on Windows, macOS, iPhone, iPad, and Android are still required before making platform support claims. Batch management, third-party plugin enable/disable/uninstall, arbitrary plugin settings backup, and the full ratings/reviews/intelligence feature set are not currently exposed by this adapter.
 
-## Using the Obsidian adapter
+- Product architecture and scope: docs/PROJECT_OVERVIEW.md
+- Obsidian runtime adapter: mobile-plugin/
+- Release readiness and acceptance gates: docs/OBSIDIAN_PLUGIN_RELEASE_READINESS.md
+- Community plugin manifest: manifest.json
 
-After the initial Community Directory submission is approved and the plugin is available in Obsidian:
+## Using the V500 Obsidian adapter
 
-1. Install and enable **Vault Extension Manager** from Settings → Community plugins.
-2. Open the command palette and run **Open plugin compatibility catalogue**.
+After the Community Directory submission is approved and V500 is available in Obsidian:
+
+1. Install and enable V500 from Settings → Community plugins.
+2. Open the command palette and run "Open plugin compatibility catalogue".
 3. Search the bundled catalogue, review each platform's evidence and risk notes, and inspect the selected plugin's latest stable GitHub Release.
 4. Verify the downloaded release assets before requesting installation. Installation requires explicit confirmation, creates a backup, and changes only allowlisted runtime files.
 5. Use the shared-plugin-policy commands to preview or manage the current Vault's desired-plugin list.
 
-**Current release-candidate limitation:** all catalogue platform entries are still unverified, so the safety gate currently blocks third-party installation. Do not interpret `isDesktopOnly: false` or CI success as proof of device compatibility. Batch install, enable/disable/uninstall, and arbitrary third-party settings backup are not available in this adapter.
+**Current release-candidate limitation:** all catalogue platform entries are still unverified, so the safety gate currently blocks third-party installation. Do not interpret isDesktopOnly=false or CI success as proof of device compatibility. Batch install, enable/disable/uninstall, and arbitrary third-party settings backup are not available in this adapter.
 
 ---
 
-# ObsidianPluginManager
+
 
 一个以安全、透明、用户确认优先为原则的 Obsidian 插件盘点与初步审查工具。
 
