@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SEMVER = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
-PLUGIN_ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+PLUGIN_ID = re.compile(r"^[a-z]+(?:-[a-z]+)*$")
 
 
 def fail(message: str) -> None:
@@ -38,11 +38,17 @@ def main() -> int:
         fail("root manifest missing fields: " + ", ".join(missing))
 
     if not isinstance(manifest["id"], str) or not PLUGIN_ID.fullmatch(manifest["id"]):
-        fail("manifest id must use lowercase letters, digits, and single hyphen separators")
+        fail("manifest id must use lowercase letters and single hyphen separators")
     if "obsidian" in manifest["id"] or manifest["id"].endswith("plugin"):
         fail("manifest id violates Obsidian naming restrictions")
-    if not isinstance(manifest["name"], str) or not manifest["name"].strip() or "plugin" in manifest["name"].lower():
-        fail("manifest name is empty or contains the restricted word 'plugin'")
+    if (
+        not isinstance(manifest["name"], str)
+        or not manifest["name"].strip()
+        or "plugin" in manifest["name"].lower()
+        or "obsidian" in manifest["name"].lower()
+        or not re.fullmatch(r"[A-Za-z0-9 +()\\-]+", manifest["name"])
+    ):
+        fail("manifest name must use allowed basic characters and must not contain 'Obsidian' or 'Plugin'")
     for field in ("version", "minAppVersion"):
         if not isinstance(manifest[field], str) or not SEMVER.fullmatch(manifest[field]):
             fail(f"{field} must use x.y.z semantic version format")
