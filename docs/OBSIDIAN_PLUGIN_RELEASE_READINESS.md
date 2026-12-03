@@ -52,6 +52,8 @@ For PR #25 head commit `db8a1d2cbdd90c9394f1aef393dc2122a9a23ce4`, both GitHub A
 
 ## Platform evidence
 
+Use [the physical device smoke-test checklist](./OBSIDIAN_DEVICE_SMOKE_TEST.md) to record repeatable results on each target platform.
+
 | Platform | CI evidence | Physical Obsidian test | Release claim |
 | --- | --- | --- | --- |
 | Windows | Build and helper checks passed on windows-latest | Pending | Not verified |
