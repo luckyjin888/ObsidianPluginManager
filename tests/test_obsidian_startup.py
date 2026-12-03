@@ -126,9 +126,11 @@ class ObsidianStartupTests(unittest.TestCase):
                         with patch.object(om, "ensure_vault_plugin_dirs", return_value=True):
                             with patch.object(om, "audit_plugins") as audit:
                                 with patch.object(om, "offer_obsidian_plugins") as manage:
-                                    with patch.object(om, "say"):
-                                        self.assertEqual(om.main(), 0)
+                                    with patch.object(om, "offer_plugin_intelligence") as intelligence:
+                                        with patch.object(om, "say"):
+                                            self.assertEqual(om.main(), 0)
             audit.assert_called_once_with(vault.resolve())
+            intelligence.assert_called_once_with(vault.resolve())
             manage.assert_not_called()
 
 

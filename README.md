@@ -9,6 +9,17 @@
 
 > 0.4.1 修正启动说明：macOS/Linux 用户无需给脚本添加可执行权限，使用 Bash 显式启动即可。0.4.0 是跨平台首轮实现；macOS、Windows、Linux 的路径识别和 CLI 入口逻辑尚未在所有真实系统组合上完成验证。请把它视为早期测试版，不要将“支持入口”理解为所有发行版/安装方式均已兼容。
 
+## Plugin Intelligence（新增：只读插件智能档案）
+
+新增独立的只读插件情报目录，可扫描指定 Vault 的插件安装/启用状态，并尝试补充 Obsidian 官方目录资料；同时提供分类体系与同类产品关系线索。
+
+```bash
+python3 plugin_intelligence.py "/path/to/YourVault" --output plugin-intelligence.json
+python3 plugin_intelligence.py "/path/to/YourVault" --offline
+```
+
+此模块复用现有 `shared/plugin-catalog.json`，可在管理器主流程中选择生成只读档案：显示分类、当前 Vault 安装/启用状态、平台声明、风险与推荐分工，并按需查询 GitHub Stars/Forks/最近推送/许可证及开放 Issue+PR 合计。开放 Issue+PR 不会冒充独立 Issue 或 PR 数；下载统计与官方评分在数据源未验证前保持未知。功能重叠不是技术冲突，关系会标注证据状态。详细字段、来源和安全约束见 [Plugin Intelligence 说明](docs/PLUGIN_INTELLIGENCE.md)。
+
 ## 功能
 
 - 运行时识别 macOS、Windows、Linux。
