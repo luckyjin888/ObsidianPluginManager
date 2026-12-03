@@ -1,10 +1,10 @@
-# Obsidian Community Plugin — Release Readiness
+# V500 Obsidian Distribution — Release Readiness
 
 Last reviewed: 2026-12-03
 
 ## Source-of-truth architecture
 
-- The product repository `luckyjin888/ObsidianPluginManager` remains the only product source of truth.
+- The product repository `luckyjin888/V500` remains the only product source of truth.
 - Obsidian runtime source stays in `mobile-plugin/`; the desktop Python manager remains in the repository root.
 - Root `manifest.json`, `versions.json`, `styles.css`, and GitHub Release assets form the Obsidian Community Plugin distribution surface.
 - The repository root exposes `npm run build` for the Community Directory scanner; it builds `mobile-plugin/src/main.ts` and assembles root `main.js`. The generated bundle is ignored by Git and is not committed to the product source.
@@ -12,12 +12,12 @@ Last reviewed: 2026-12-03
 
 ## A/B parity review
 
-The PR #1 adapter source was compared with A's `mobile-plugin/src/`:
+The PR #1 adapter source was compared with V500's `mobile-plugin/src/`:
 
 - 11 of 13 TypeScript files have identical Git blob hashes.
-- The two differing files are `catalog-view.ts` and `shared-policy-view.ts`. They contain path/layout-specific differences because A imports the catalogue from `../../shared/`, while the standalone adapter imports from `../shared/`. A's versions are retained; they are not overwritten by B.
+- The two differing files are `catalog-view.ts` and `shared-policy-view.ts`. They contain path/layout-specific differences because V500 imports the catalogue from `../../shared/`, while the standalone adapter imports from `../shared/`. V500's versions are retained; they are not overwritten by B.
 - `main.ts`, install transaction modules, platform detection, release inspection/verification, shared-policy manager/write modules, and the bundled catalogue match.
-- B's CI, release automation, manifest validator, runtime API checker, styles, version mapping, and release-readiness documentation have been adapted to A's directory and root distribution model rather than copied as a second source tree.
+- B's CI, release automation, manifest validator, runtime API checker, styles, version mapping, and release-readiness documentation have been adapted to V500's directory and root distribution model rather than copied as a second source tree.
 
 ## Current feature scope
 
@@ -40,7 +40,7 @@ Not implemented in this adapter and must not be advertised as available:
 - Cross-device synchronization of plugin binaries, settings, credentials, or enablement state.
 - Management of other Vaults.
 
-The generic product capabilities above remain owned by A. Any missing reusable capability must be implemented in A's shared core before an Obsidian-specific adapter is added.
+The generic product capabilities above remain owned by V500. Any missing reusable capability must be implemented in A's shared core before an Obsidian-specific adapter is added.
 
 ## Platform evidence
 
