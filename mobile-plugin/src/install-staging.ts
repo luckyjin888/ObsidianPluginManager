@@ -152,3 +152,39 @@ export function createObsidianInstallStagingAdapter(
     removeDirectory: (path) => adapter.rmdir(path, false),
   };
 }
+
+
+/**
+ * Removes the temporary staging copy after a successful live commit.
+ * It never touches the installed target or retained backup.
+ */
+export async function cleanupStagedInstall(
+  adapter: InstallStagingAdapter,
+  staged: StagedInstallFile[],
+  stagingDirectory: string,
+): Promise<{ removed: string[]; leftoverPaths: string[] }> {
+  const prefix = `${stagingDirectory}/`;
+  const removed: string[] = [];
+  const leftoverPaths: string[] = [];
+  for (const file of [...staged].reverse()) {
+    if (!ALLOWED.has(file.name) || !file.path.startsWith(prefix) || file.path.slice(prefix.length).includes("/")) {
+      leftoverPaths.push(file.path);
+      continue;
+    }
+    try {
+      if (await adapter.exists(file.path)) await adapter.remove(file.path);
+      if (await adapter.exists(file.path)) leftoverPaths.push(file.path);
+      else removed.push(file.path);
+    } catch {
+      leftoverPaths.push(file.path);
+    }
+  }
+  try {
+    if (await adapter.exists(stagingDirectory)) await adapter.removeDirectory(stagingDirectory);
+    if (await adapter.exists(stagingDirectory)) leftoverPaths.push(stagingDirectory);
+    else removed.push(stagingDirectory);
+  } catch {
+    leftoverPaths.push(stagingDirectory);
+  }
+  return { removed, leftoverPaths };
+}
