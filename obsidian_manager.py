@@ -330,7 +330,7 @@ def app_version(app):
                 try:
                     data = json.loads(package.read_text(encoding="utf-8"))
                     version = data.get("version") if isinstance(data, dict) else None
-                    if isinstance(version, str) and re.fullmatch(r"\\d+\\.\\d+\\.\\d+", version):
+                    if isinstance(version, str) and re.fullmatch(r"\d+\.\d+\.\d+", version):
                         return version
                 except (OSError, UnicodeError, json.JSONDecodeError):
                     pass
