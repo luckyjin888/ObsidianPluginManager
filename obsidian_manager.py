@@ -319,7 +319,7 @@ def app_version(app):
                     ["powershell", "-NoProfile", "-NonInteractive", "-Command", command],
                     text=True, stderr=subprocess.DEVNULL, timeout=10,
                 ).strip()
-                match = re.search(r"\\d+\\.\\d+\\.\\d+", output)
+                match = re.search(r"\d+\.\d+\.\d+", output)
                 if match:
                     return match.group(0)
             except Exception:
