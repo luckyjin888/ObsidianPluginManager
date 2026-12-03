@@ -1,6 +1,6 @@
 {
   "id": "cross-platform-manager",
-  "name": "Vault Extension Manager",
+  "name": "V500",
   "version": "0.1.0",
   "minAppVersion": "1.13.2",
   "description": "Discover and install community plugins with platform compatibility checks and verified backups.",
