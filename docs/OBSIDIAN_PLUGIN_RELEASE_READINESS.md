@@ -42,17 +42,23 @@ Not implemented in this adapter and must not be advertised as available:
 
 The generic product capabilities above remain owned by V500. Any missing reusable capability must be implemented in V500's shared core before an Obsidian-specific adapter is added.
 
+## Automated CI evidence
+
+For PR #25 head commit `db8a1d2cbdd90c9394f1aef393dc2122a9a23ce4`, both GitHub Actions workflows completed successfully on 2026-12-03:
+
+- **Obsidian Plugin CI**: macOS, Ubuntu, and Windows jobs passed. Each job validated both manifests, checked the Obsidian runtime API boundary, type-checked the adapter, ran helper tests, built the adapter, ran the repository-root Community Directory build, and packaged a test ZIP.
+- **Tests**: Obsidian adapter build/package passed on Ubuntu, macOS, and Windows. Python compile/catalogue/manifest/unit-test jobs passed for Python 3.10, 3.11, and 3.12 on Ubuntu, macOS, and Windows.
+- These are CI runner results. They do not replace physical device tests or prove compatibility with every OS release, architecture, or Obsidian build.
+
 ## Platform evidence
 
-CI on Windows, macOS, and Ubuntu validates build/test behavior on those runners only. It is not proof of Obsidian runtime compatibility.
-
-| Platform | CI build | Physical Obsidian test | Release claim |
+| Platform | CI evidence | Physical Obsidian test | Release claim |
 | --- | --- | --- | --- |
-| Windows | Pending this branch's workflow | Pending | Not verified |
-| macOS | Pending this branch's workflow | Pending | Not verified |
-| iPhone / iOS | Not applicable to desktop runner | Pending | Not verified |
-| iPad / iPadOS | Not applicable to desktop runner | Pending | Not verified |
-| Android | Not applicable to desktop runner | Pending | Not verified |
+| Windows | Build and helper checks passed on windows-latest | Pending | Not verified |
+| macOS | Build and helper checks passed on macos-latest | Pending | Not verified |
+| iPhone / iOS | No iOS device CI; mobile runtime API checks only | Pending | Not verified |
+| iPad / iPadOS | No iPadOS device CI; mobile runtime API checks only | Pending | Not verified |
+| Android | No Android device CI; mobile runtime API checks only | Pending | Not verified |
 
 Record device model, OS version, Obsidian version, plugin version, exact test steps, and result before marking any platform verified. The manifest's `isDesktopOnly: false` is not a compatibility certification.
 
@@ -60,7 +66,7 @@ Record device model, OS version, Obsidian version, plugin version, exact test st
 
 Version 1.0.0 must not be tagged merely by changing a version string. All gates below must pass:
 
-1. This branch's CI passes on Windows, macOS, and Ubuntu.
+1. The latest CI for the exact release candidate commit passes on Windows, macOS, and Ubuntu.
 2. Runtime source audit confirms no Node.js/Electron-only runtime dependency.
 3. Obsidian community metadata validator passes, the root `npm run build` command succeeds for Community Directory build verification, and release assets are generated reproducibly.
 4. Installation transaction tests cover corrupt downloads, digest mismatch, path traversal, interrupted writes, backup failure, rollback failure, and existing user data preservation.
