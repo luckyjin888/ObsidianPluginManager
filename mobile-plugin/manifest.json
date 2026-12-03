@@ -1,9 +1,9 @@
 {
   "id": "cross-platform-manager",
-  "name": "Cross-platform Manager",
+  "name": "Vault Extension Manager",
   "version": "0.1.0",
   "minAppVersion": "1.13.2",
-  "description": "Inspect the shared plugin catalogue and current device platform. Installation and sync are not enabled yet.",
-  "author": "ObsidianPluginManager contributors",
+  "description": "Discover, compare, and install community plugins with compatibility checks and verified backups.",
+  "author": "luckyjin888",
   "isDesktopOnly": false
 }
