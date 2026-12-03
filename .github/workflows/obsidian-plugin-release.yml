@@ -37,7 +37,7 @@ jobs:
         run: npm run build
       - name: Assemble official release assets
         run: |
-          cp mobile-plugin/main.js main.js
+          npm run build
           test -s main.js
           test -s manifest.json
           test -s styles.css
