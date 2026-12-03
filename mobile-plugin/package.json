@@ -1,8 +1,8 @@
 {
-  "name": "cross-platform-manager",
+  "name": "v500-obsidian-adapter",
   "version": "0.1.0",
   "private": true,
-  "description": "Obsidian Manager runtime adapter",
+  "description": "V500 Obsidian runtime adapter",
   "scripts": {
     "build": "node esbuild.config.mjs production",
     "package": "python ../tools/package_mobile_plugin.py --source .",
