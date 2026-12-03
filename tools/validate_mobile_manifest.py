@@ -44,7 +44,7 @@ def main() -> int:
     if (
         "plugin" in name.lower()
         or "obsidian" in name.lower()
-        or not re.fullmatch(r"[A-Za-z0-9 +()\\-]+", name)
+        or not re.fullmatch(r"[A-Za-z0-9 +()-]+", name)
     ):
         fail("manifest name must use allowed basic characters and must not contain 'Obsidian' or 'Plugin'")
 
