@@ -308,11 +308,33 @@ def app_version(app):
                 return out.strip()
             except Exception: pass
     if system == "Windows":
-        for f in (app/"Obsidian.exe", app/"Obsidian.com"):
-            if f.exists():
-                # File version is not reliably available in the Python standard library.
-                break
-    return "未知（无法通过标准库可靠读取）"
+        executable = app/"Obsidian.exe"
+        if executable.is_file():
+            # Read the executable's product version through the built-in Windows
+            # file metadata API; no administrator permission or file writes.
+            escaped = str(executable).replace("'", "''")
+            command = f"(Get-Item -LiteralPath '{escaped}').VersionInfo.ProductVersion"
+            try:
+                output = subprocess.check_output(
+                    ["powershell", "-NoProfile", "-NonInteractive", "-Command", command],
+                    text=True, stderr=subprocess.DEVNULL, timeout=10,
+                ).strip()
+                match = re.search(r"\\d+\\.\\d+\\.\\d+", output)
+                if match:
+                    return match.group(0)
+            except Exception:
+                pass
+    if system == "Linux":
+        for package in (app/"resources"/"app"/"package.json", app/"package.json"):
+            if package.is_file() and not package.is_symlink():
+                try:
+                    data = json.loads(package.read_text(encoding="utf-8"))
+                    version = data.get("version") if isinstance(data, dict) else None
+                    if isinstance(version, str) and re.fullmatch(r"\\d+\\.\\d+\\.\\d+", version):
+                        return version
+                except (OSError, UnicodeError, json.JSONDecodeError):
+                    pass
+    return "未知（当前安装包未暴露可读取的版本元数据）"
 
 def cli_candidates(app):
     system = platform.system()
