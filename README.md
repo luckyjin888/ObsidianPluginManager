@@ -6,7 +6,7 @@ This repository is the single product source of truth. V500 has two coordinated 
 
 **Current Obsidian adapter scope:** searchable curated plugin catalogue, evidence-based platform/risk labels, release inspection, SHA-256 and manifest verification, user-confirmed single-plugin installation with backups/rollback, and current-Vault desired-plugin policy management.
 
-**Important:** V500 is an independent community project, not an official Obsidian product or endorsement. isDesktopOnly=false is not proof of mobile compatibility. Physical tests on Windows, macOS, iPhone, iPad, and Android are still required before making platform support claims. Batch management, third-party plugin enable/disable/uninstall, arbitrary plugin settings backup, and the full ratings/reviews/intelligence feature set are not currently exposed by this adapter.
+**Important:** V500 is an independent community project, not an official Obsidian product or endorsement. isDesktopOnly=false is not proof of mobile compatibility. The project owner reported completing V500 app smoke tests on Windows, macOS, iPhone/iOS, iPad/iPadOS, and Android on 2026-12-04. The report does not yet include device models, OS/Obsidian versions, test dates per device, or evidence links. This does not certify every third-party catalogue plugin; plugin-specific compatibility remains unverified until evidence is reviewed. Batch management, third-party plugin enable/disable/uninstall, arbitrary plugin settings backup, and the full ratings/reviews/intelligence feature set are not currently exposed by this adapter.
 
 - Product architecture and scope: docs/PROJECT_OVERVIEW.md
 - Obsidian runtime adapter: mobile-plugin/
