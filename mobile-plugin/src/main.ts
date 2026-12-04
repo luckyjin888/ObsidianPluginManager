@@ -12,7 +12,7 @@ export default class CrossPlatformPluginManager extends Plugin {
       callback: () => {
         const platform = detectRuntimePlatform();
         const deviceClass = isMobileRuntime() ? "mobile" : "desktop";
-        new Notice(`Plugin Manager foundation: ${platform} (${deviceClass})`);
+        new Notice(`V500: ${platform} (${deviceClass})`);
       },
     });
 

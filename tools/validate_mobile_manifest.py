@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_PATH = ROOT / "mobile-plugin" / "manifest.json"
 PACKAGE_PATH = ROOT / "mobile-plugin" / "package.json"
 SEMVER = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
-PLUGIN_ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+PLUGIN_ID = re.compile(r"^[a-z]+(?:-[a-z]+)*$")
 
 
 def fail(message: str) -> None:
@@ -34,15 +34,19 @@ def main() -> int:
 
     plugin_id = manifest["id"]
     if not isinstance(plugin_id, str) or not PLUGIN_ID.fullmatch(plugin_id):
-        fail("manifest id must contain only lowercase letters, digits, and single hyphen separators")
+        fail("manifest id must contain only lowercase letters and single hyphen separators")
     if "obsidian" in plugin_id or plugin_id.endswith("plugin"):
         fail("manifest id must not contain 'obsidian' or end with 'plugin'")
 
     name = manifest["name"]
     if not isinstance(name, str) or not name.strip():
         fail("manifest name must be a non-empty string")
-    if "plugin" in name.lower():
-        fail("manifest name must not contain the word 'plugin'")
+    if (
+        "plugin" in name.lower()
+        or "obsidian" in name.lower()
+        or not re.fullmatch(r"[A-Za-z0-9 +()-]+", name)
+    ):
+        fail("manifest name must use allowed basic characters and must not contain 'Obsidian' or 'Plugin'")
 
     for key in ("version", "minAppVersion"):
         if not isinstance(manifest[key], str) or not SEMVER.fullmatch(manifest[key]):

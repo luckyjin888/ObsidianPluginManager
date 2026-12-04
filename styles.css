@@ -1,0 +1,22 @@
+.plugin-catalog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.plugin-catalog-item {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  padding: 0.85rem;
+}
+.plugin-catalog-platforms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.25rem 0.75rem;
+}
+.plugin-catalog-status {
+  margin: 0.15rem 0;
+  color: var(--text-muted);
+}
+.plugin-catalog-release {
+  margin-top: 0.5rem;
+}
