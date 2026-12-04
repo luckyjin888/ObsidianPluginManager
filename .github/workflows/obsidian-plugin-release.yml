@@ -1,9 +1,8 @@
 name: Obsidian Plugin Release
 
 on:
-  push:
-    tags:
-      - "*.*.*"
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -41,10 +40,8 @@ jobs:
           test -s main.js
           test -s manifest.json
           test -s styles.css
-      - name: Create GitHub Release
+      - name: Upload official release assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" main.js manifest.json styles.css \
-            --title "V500 $GITHUB_REF_NAME" \
-            --generate-notes
+          gh release upload "$GITHUB_REF_NAME" main.js manifest.json styles.css --clobber
